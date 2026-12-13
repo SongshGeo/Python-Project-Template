@@ -1,6 +1,6 @@
 # 开发规范
 
-[中文](development.md) | [English](https://songshgeo.github.io/project_template/en/doc/development/)
+[中文](development.md) | [English](https://songshgeo.github.io/Python-Project-Template/doc/development/)
 
 本文档说明项目的代码规范、开发流程和最佳实践。
 
@@ -14,12 +14,12 @@
 
 ### Python 代码风格
 
-遵循 [PEP 8](https://pep8.org/) 代码风格指南，使用 Black 自动格式化。
+遵循 [PEP 8](https://pep8.org/) 代码风格指南，使用 Ruff 自动检查和格式化（`uv run ruff check --fix .`、`uv run ruff format .`）。
 
 **主要规则：**
 
 - 使用 4 个空格缩进（不使用制表符）
-- 行长度限制 88 字符（Black 默认）
+- 行长度限制 88 字符（`[tool.ruff]` 中的 `line-length`）
 - 使用有意义的变量名
 - 添加类型注解
 - 遵循 Google 风格的文档字符串
@@ -162,24 +162,19 @@ age: int = 30
 price: float = 19.99
 is_active: bool = True
 
-# 容器类型（Python 3.9+）
+# 容器类型（使用内置泛型，无需 typing.List / typing.Dict）
 items: list[str] = ["apple", "banana"]
 counts: dict[str, int] = {"apple": 5, "banana": 3}
-
-# 容器类型（Python 3.8 及更早）
-from typing import List, Dict
-
-items: List[str] = ["apple", "banana"]
-counts: Dict[str, int] = {"apple": 5}
 ```
+
+!!! note "目标版本 Python 3.10"
+    Ruff 的 pyupgrade（`UP`）规则以 `target-version = "py310"` 为准，会把
+    `List[str]`、`Optional[X]`、`Union[X, Y]` 改写为 `list[str]`、`X | None`、`X | Y`。
 
 ### 可选类型
 
 ```python
-from typing import Optional
-
-
-def find_user(user_id: str) -> Optional[dict]:
+def find_user(user_id: str) -> dict | None:
     """
     Find user by ID.
 
@@ -196,10 +191,7 @@ def find_user(user_id: str) -> Optional[dict]:
 ### 多种类型
 
 ```python
-from typing import Union
-
-
-def process_value(value: Union[int, str]) -> str:
+def process_value(value: int | str) -> str:
     """Process integer or string value."""
     return str(value)
 ```
@@ -207,12 +199,12 @@ def process_value(value: Union[int, str]) -> str:
 ### 泛型函数
 
 ```python
-from typing import TypeVar, List
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-def reverse(items: List[T]) -> List[T]:
+def reverse(items: list[T]) -> list[T]:
     """Reverse a list of items."""
     return items[::-1]
 ```
@@ -223,7 +215,7 @@ def reverse(items: List[T]) -> List[T]:
 
 ```
 feature/add-user-authentication
-bugfix/fix-login-error
+fix/login-error
 hotfix/critical-security-patch
 refactor/improve-api-structure
 docs/update-readme
@@ -274,12 +266,14 @@ Closes #123"
 
 提交前会自动运行以下检查：
 
-1. **black** - 代码格式化
-2. **ruff** - 代码检查
-3. **flake8** - 代码风格
-4. **mypy** - 类型检查
-5. **interrogate** - 文档覆盖率
-6. **isort** - Import 排序
+1. **ruff-check** - 代码检查（含 import 排序、pyupgrade、bugbear 等规则，自动修复）
+2. **ruff-format** - 代码格式化
+3. **nbstripout** - 清理 notebook 元数据（保留输出）
+4. **check-ast / check-toml / check-yaml / end-of-file-fixer / trailing-whitespace** - 通用文件检查
+5. **interrogate** - 文档覆盖率（≥80%）
+6. **mypy** - 类型检查
+
+手动运行：`uv run pre-commit run --all-files`。
 
 **跳过检查（不推荐）：**
 
@@ -305,7 +299,7 @@ tests/
 
 ```python
 import pytest
-from src.core.example import Example
+from my_project.core.example import Example
 
 
 class TestExample:
@@ -372,7 +366,7 @@ class TestExample:
 **文档：**
 - [ ] 添加了文档字符串
 - [ ] 更新了 README（如需要）
-- [ ] 更新了 CHANGELOG（如需要）
+- [ ] 提交信息符合 Conventional Commits（CHANGELOG 由 release-please 自动生成）
 
 **其他：**
 - [ ] 没有提交敏感信息

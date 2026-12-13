@@ -1,6 +1,6 @@
 # 部署指南
 
-[中文](deployment.md) | [English](https://songshgeo.github.io/project_template/en/doc/deployment/)
+[中文](deployment.md) | [English](https://songshgeo.github.io/Python-Project-Template/doc/deployment/)
 
 本文档说明如何构建、测试和部署 Python 项目。
 
@@ -9,7 +9,11 @@
 ### 安装依赖
 
 ```bash
-uv sync --all-extras
+# 运行时依赖 + dev 依赖组
+uv sync
+
+# 同时安装 docs 依赖组
+uv sync --all-groups
 ```
 
 ### 运行测试
@@ -29,21 +33,19 @@ make report
 
 ```bash
 # 运行所有检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 
 # 格式化代码
-black src/ tests/
-ruff format src/ tests/
+uv run ruff format .
 
 # 运行 linter
-ruff check src/
-flake8 src/
+uv run ruff check .
 
 # 类型检查
-mypy src/
+uv run pre-commit run mypy --all-files
 
 # 文档覆盖率
-interrogate src/
+uv run interrogate src/
 ```
 
 ## 构建包
@@ -64,7 +66,7 @@ tar -tzf dist/*.tar.gz
 
 # 安装并测试
 pip install dist/*.whl
-python -c "import your_package"
+python -c "import my_project"
 ```
 
 ## 版本管理
@@ -73,22 +75,25 @@ python -c "import your_package"
 
 项目使用 [release-please](https://github.com/googleapis/release-please) 自动管理版本：
 
-1. 提交代码到 `main` 分支
+1. 提交代码到 `main`/`master` 分支（使用 Conventional Commits）
 2. Release Please 自动创建版本 PR
 3. 合并 PR 后自动创建 GitHub release
 
-**配置：** `release-please-config.json`
+**配置：** `release-please-config.json`、`.release-please-manifest.json`（记录当前版本）
+
+!!! warning "注意"
+    使用 release-please 时不要手动修改 `CHANGELOG.md` 或版本号，它们由提交信息自动生成。
 
 ### 手动版本管理
 
 ```bash
-# 更新版本号（pyproject.toml）
+# 更新版本号（pyproject.toml 和 .release-please-manifest.json）
 # [project]
 # version = "1.2.0"
 
 # 更新 CHANGELOG.md
 # 提交更改
-git add pyproject.toml CHANGELOG.md
+git add pyproject.toml .release-please-manifest.json CHANGELOG.md
 git commit -m "chore: bump version to 1.2.0"
 
 # 创建 tag
@@ -104,14 +109,18 @@ git push origin main --tags
 2. 访问 [Account settings](https://pypi.org/manage/account/)
 3. 创建 API token
 4. 添加到 GitHub Secrets：`PYPI_TOKEN`
+5. 添加仓库变量 `PUBLISH_TO_PYPI`，值为 `true`
+   （Settings → Secrets and variables → Actions → Variables）
 
 ### 自动发布（推荐）
 
-GitHub Actions 会自动在以下情况发布到 PyPI：
+PyPI 发布默认关闭，只有当仓库变量 `PUBLISH_TO_PYPI` 为 `"true"` 时，
+GitHub Actions 才会在以下情况发布到 PyPI：
 
 1. Release Please 创建新版本
 2. 合并 version PR
-3. 触发 `.github/workflows/release-please.yml`
+3. 触发 `.github/workflows/release-please.yml`，以 `UV_PUBLISH_TOKEN` 环境变量
+   （取自 `PYPI_TOKEN`）执行 `uv build` 和 `uv publish`
 
 ### 手动发布
 
@@ -145,50 +154,28 @@ twine upload --repository testpypi dist/*
 
 ### 使用 tox
 
+tox 通过 tox-uv 按 `uv.lock` 安装 `dev` 依赖组后运行 pytest。
+
 ```bash
 # 测试所有 Python 版本（3.10-3.13）
-tox
+make tox
+# 或
+uv run tox
 
 # 测试特定版本
-tox -e py311
+uv run tox -e py311
 
 # 并行运行
-tox -p
+uv run tox -p
 
 # 跳过环境安装
-tox --notest
+uv run tox --notest
 ```
 
 ### CI 中运行
 
-GitHub Actions 配置：
-
-```yaml
-name: Test
-
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ['3.10', '3.11', '3.12', '3.13']
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
-      - name: Install dependencies
-        run: uv sync --all-extras
-      - name: Run tests
-        run: uv run pytest
-      - name: Run checks
-        run: pre-commit run --all-files
-```
+模板自带的 `.github/workflows/ci.yml` 会在推送到 main/master/dev 分支和 Pull Request 时，
+运行 pre-commit 检查，并在 Python 3.10–3.13 上运行 pytest，详见下方「持续集成/持续部署」一节。
 
 ## 容器化部署
 
@@ -202,17 +189,15 @@ WORKDIR /app
 # 安装 uv
 RUN pip install uv
 
-# 复制依赖文件
-COPY pyproject.toml uv.lock ./
-
-# 安装依赖
-RUN uv sync --frozen
-
-# 复制源代码
+# 复制依赖文件和源代码
+COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
 
-# 运行应用
-CMD ["uv", "run", "python", "-m", "src.main"]
+# 按 uv.lock 安装（不含 dev 依赖组）
+RUN uv sync --locked --no-dev
+
+# 运行应用（my_project 为包的导入名）
+CMD ["uv", "run", "--no-dev", "python", "-m", "my_project.main"]
 ```
 
 ### 构建镜像
@@ -231,44 +216,40 @@ docker run -p 8000:8000 myapp:latest
 
 #### 测试工作流
 
-**.github/workflows/test.yml：**
+**.github/workflows/ci.yml（test 任务，节选）：**
 
 ```yaml
-name: Test
+name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, master, dev]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ['3.10', '3.11', '3.12', '3.13']
-
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: ${{ matrix.python-version }}
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --all-extras
+        run: uv sync --locked
 
       - name: Run tests
         run: uv run pytest
-
-      - name: Upload coverage
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./coverage.xml
 ```
+
+同一工作流中的 lint 任务会运行 `uv run pre-commit run --all-files`。
 
 #### 发布工作流
 
@@ -280,45 +261,63 @@ jobs:
 
 ```bash
 # 本地预览
-uv run mkdocs serve
+make docs
 
-# 构建静态站点
-uv run mkdocs build
-
-# 部署到 GitHub Pages
-uv run mike deploy 3.10 -p
+# 构建静态站点（英文 + 中文）
+make docs-build
 ```
+
+`mkdocs.yml` 仅包含 `INHERIT: mkdocs.en.yml`；英文配置为 `mkdocs.en.yml`，中文配置为
+`mkdocs.zh.yml`。
 
 ### GitHub Pages
 
-1. 设置 GitHub Pages 源为 `gh-pages` 分支
-2. 使用 GitHub Actions 自动部署
+1. 在仓库 Settings → Pages 中将源设置为 **GitHub Actions**
+2. 推送到 master/main 且修改了文档相关文件时，`.github/workflows/docs.yml` 会自动部署
+   （英文位于站点根目录，中文位于 `/zh/`）
 
-**示例工作流：**
+**工作流（节选）：**
 
 ```yaml
 name: Deploy Docs
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
+    paths:
+      - "docs/**"
+      - "mkdocs.*.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
-      - name: Install dependencies
-        run: uv sync --extras docs
-      - name: Build docs
-        run: uv run mkdocs build
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --locked --group docs
+      - name: Build documentation (en + zh)
+        run: |
+          uv run --group docs mkdocs build --strict -f mkdocs.en.yml
+          uv run --group docs mkdocs build --strict -f mkdocs.zh.yml
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
 ```
 
 ## 环境配置
@@ -380,15 +379,15 @@ def health_check():
 A: 检查以下几点：
 1. Python 版本是否符合要求
 2. 依赖版本是否兼容
-3. 运行 `uv sync --all-extras` 更新依赖
+3. 运行 `uv sync` 更新依赖（CI 中使用 `uv sync --locked`）
 4. 检查错误日志
 
 **Q: 测试覆盖率不够怎么办？**
 
 A:
 ```bash
-# 查看覆盖率报告
-pytest --cov=src --cov-report=html
+# 查看覆盖率报告（需先 uv add --dev pytest-cov；my_project 为包的导入名）
+uv run pytest --cov=my_project --cov-report=html
 open htmlcov/index.html
 ```
 

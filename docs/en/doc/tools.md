@@ -1,6 +1,6 @@
 # Tooling Guide
 
-[English](tools.md) | [中文](https://songshgeo.github.io/project_template/zh/doc/tools/)
+[English](tools.md) | [中文](https://songshgeo.github.io/Python-Project-Template/zh/doc/tools/)
 
 This template bundles a rich toolchain for quality, productivity, and release automation.
 
@@ -17,9 +17,11 @@ This template uses uv exclusively for package management.
 Common commands:
 
 ```bash
-uv sync --all-extras              # install deps
+uv sync                          # install runtime + dev group
+uv sync --all-groups              # also install the docs group
 uv add package-name               # add runtime dep
-uv add --optional dev package-name # add dev dep
+uv add --dev package-name         # add to the dev group
+uv add --group docs package-name  # add to the docs group
 uv remove package-name            # remove dep
 uv run python script.py           # run commands
 uv run pytest
@@ -29,47 +31,28 @@ uv pip compile pyproject.toml     # export requirements
 
 ## Code Quality
 
-### Black (format)
-- Auto-format Python; config in `.pre-commit-config.yaml`
-
-```bash
-black src/ tests/
-black --check src/
-black --include \.ipynb$ notebooks/
-```
-
 ### Ruff (lint + format)
-- Rust-fast linter/formatter; replaces flake8/isort/pyupgrade
+- Rust-fast linter/formatter; the only linter/formatter in this template
+  (replaces black, isort, flake8 and pyupgrade; lint rules include isort `I`,
+  pyupgrade `UP` and bugbear `B`)
 
 ```bash
-ruff check src/
-ruff check --fix src/
-ruff format src/
-pre-commit run ruff --all-files
-pre-commit run ruff-format --all-files
+uv run ruff check .
+uv run ruff check --fix .
+uv run ruff format .
+uv run ruff format --check .
+uv run pre-commit run ruff-check --all-files
+uv run pre-commit run ruff-format --all-files
 ```
 
-Config: `[tool.ruff]` in `pyproject.toml`.
-
-### Flake8
-
-```bash
-flake8 src/ tests/
-flake8 src/core/exp.py
-```
-
-### isort (imports)
-
-```bash
-isort src/ tests/
-isort --check src/
-```
+Config: `[tool.ruff]` in `pyproject.toml` (line-length 88, target `py310`).
 
 ### MyPy (types)
 
+Runs as a pre-commit hook (`--ignore-missing-imports`):
+
 ```bash
-mypy src/
-mypy --ignore-missing-imports src/
+uv run pre-commit run mypy --all-files
 ```
 
 Example annotation:
@@ -83,9 +66,9 @@ def greet(name: str) -> str:
 ### Interrogate (doc coverage)
 
 ```bash
-interrogate src/
-interrogate --fail-under=80 src/
-interrogate --verbose src/
+uv run interrogate src/
+uv run interrogate --fail-under=80 src/
+uv run interrogate --verbose src/
 ```
 
 Example docstring in practice shown in code block in zh version.
@@ -95,20 +78,20 @@ Example docstring in practice shown in code block in zh version.
 ### Pytest
 
 ```bash
-pytest                        # all tests
-pytest tests/test_core.py     # file
-pytest tests/test_core.py::test_example  # single test
-pytest -v                     # verbose
-pytest --cov=src --cov-report=html
-pytest --lf                   # last failed
-pytest -n auto                # parallel
+uv run pytest                 # all tests
+uv run pytest tests/test_core.py     # file
+uv run pytest tests/test_core.py::test_example  # single test
+uv run pytest -v              # verbose
+uv run pytest --cov=my_project --cov-report=html  # needs `uv add --dev pytest-cov`
+uv run pytest --lf            # last failed
+uv run pytest -n auto         # parallel; needs `uv add --dev pytest-xdist`
 ```
 
 Sample test:
 
 ```python
 import pytest
-from src.core.example import Example
+from my_project.core.example import Example
 
 
 def test_example():
@@ -119,20 +102,23 @@ def test_example():
 
 ### Tox (multi-Python)
 
+Uses `tox-uv` (`runner = uv-venv-lock-runner`), so each env installs the
+locked `dev` group from `uv.lock`.
+
 ```bash
-tox               # all envs
-tox -e py311      # specific env
-tox -p            # parallel
-tox list          # list envs
+make tox                 # or: uv run tox (py310–py313)
+uv run tox -e py311      # specific env
+uv run tox -p            # parallel
+uv run tox list          # list envs
 ```
 
 ### Allure (reports)
 
 ```bash
-pytest --alluredir=tmp/allure_results
+uv run pytest --alluredir=tmp/allure_results
 make report
 # or
-allure serve tmp/allure_results
+uv run allure serve tmp/allure_results
 ```
 
 ## Documentation
@@ -140,9 +126,9 @@ allure serve tmp/allure_results
 ### MkDocs
 
 ```bash
-uv run mkdocs serve           # dev server
-uv run mkdocs build           # static build
-uv run mike deploy 3.10       # deploy with mike
+make docs                     # dev server (uv run --group docs mkdocs serve)
+make docs-build               # static build, en + zh
+uv run --group docs mike deploy 3.10  # deploy with mike
 ```
 
 ### Jupyter
@@ -150,15 +136,15 @@ uv run mike deploy 3.10       # deploy with mike
 ```bash
 uv run jupyter lab
 uv run jupyter notebook
-nbstripout --keep-output
+uv run nbstripout --keep-output
 ```
 
 ## Pre-commit (Git hooks)
 
 ```bash
-pre-commit install
-pre-commit run --all-files
-pre-commit run black --all-files
+uv run pre-commit install
+uv run pre-commit run --all-files
+uv run pre-commit run ruff-format --all-files
 # skip (not recommended)
 git commit --no-verify
 ```
@@ -183,17 +169,19 @@ main(["tmp/profile.stats"])
 
 ### Release Please
 - Automated versioning and releases
-- Config: `release-please-config.json`
-- Flow: push to `main` → release PR → merge → release + tag → Actions publish
+- Config: `release-please-config.json`; current version in `.release-please-manifest.json`
+- Flow: push to `main`/`master` → release PR → merge → release + tag
+- PyPI publishing is opt-in: set the repo variable `PUBLISH_TO_PYPI` to `"true"`
+  and add the `PYPI_TOKEN` secret
 
 ## Configuration Best Practices
 - Install pre-commit hooks locally
-- Ensure CI runs: pre-commit, pytest, interrogate, tox
+- CI (`ci.yml`) runs pre-commit (incl. interrogate) and pytest on Python 3.10–3.13
 - Keep tool versions aligned across the team
 
 ## Troubleshooting
-- Prefer Ruff over Flake8 for speed; uv over pip
-- For tool conflicts, align configs or consolidate on Ruff
+- Ruff is the single lint/format tool; uv replaces pip
+- For lint/format conflicts, adjust `[tool.ruff]` in `pyproject.toml`
 - Common errors:
   - `command not found: uv`: ensure installed
   - `ModuleNotFoundError`: activate venv and install deps

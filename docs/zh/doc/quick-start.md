@@ -1,6 +1,6 @@
 # 快速开始指南
 
-[中文](quick-start.md) | [English](https://songshgeo.github.io/project_template/en/doc/quick-start/)
+[中文](quick-start.md) | [English](https://songshgeo.github.io/Python-Project-Template/doc/quick-start/)
 
 这是一个详细的快速开始指南，帮助您从零开始使用这个 Python 项目模板。
 
@@ -28,7 +28,7 @@ uv --version
 
 ```bash
 # 克隆模板仓库
-git clone https://github.com/SongshGeo/project_template.git my-project
+git clone https://github.com/SongshGeo/Python-Project-Template.git my-project
 cd my-project
 
 # 删除旧的 git 历史（可选）
@@ -44,10 +44,12 @@ git init
 make configure-project
 ```
 
-或者手动运行：
+或者手动运行（传入 `--name` 和 `--description` 时以非交互方式运行）：
 
 ```bash
-python scripts/configure_project.py
+uv run python scripts/configure_project.py
+# 或
+uv run python scripts/configure_project.py --name my-project --description "A sample project"
 ```
 
 脚本会提示您输入：
@@ -59,14 +61,17 @@ python scripts/configure_project.py
 1. **更新 `pyproject.toml`**
    - 更新 `[project]` 段的 `name` 和 `description`
 
-2. **更新 GitHub Workflow**
-   - 更新 `.github/workflows/release-please.yml` 中的项目名称
-
-3. **创建 README.md**
+2. **创建 README.md**
    - 使用项目名称和描述创建新的 README.md
 
-4. **清空 CHANGELOG.md**
+3. **清空 CHANGELOG.md**
    - 为您的项目准备一个新的变更日志
+
+4. **重置版本号**
+   - 将 `pyproject.toml` 和 `.release-please-manifest.json` 中的版本重置为 `0.1.0`
+
+5. **重命名包目录**
+   - 将 `src/songshgeo/` 重命名为 `src/<导入名>/`（例如项目 `my-awesome-project` → `src/my_awesome_project/`）
 
 **示例输出：**
 
@@ -75,7 +80,9 @@ $ make configure-project
 项目名称: my-awesome-project
 项目描述: An awesome Python project
 ✓ 已更新 pyproject.toml
-✓ 已更新 .github/workflows/release-please.yml
+✓ 已将 pyproject.toml 中的版本重置为 0.1.0
+✓ 已将 .release-please-manifest.json 中的版本重置为 0.1.0
+✓ 已将 src/songshgeo 重命名为 src/my_awesome_project
 
 ✨ 项目配置已完成!
 ```
@@ -88,7 +95,7 @@ skill 自动完成，而无需手动逐条运行命令：
 1. 从本模板创建你的项目，并用 Claude Code 打开。
 2. 运行 `setup-project` skill，它会：
    - 配置项目名称和描述；
-   - 使用 `uv sync --all-extras` 安装依赖；
+   - 使用 `uv sync` 安装依赖；
    - 安装 pre-commit hooks；
    - 执行 `npx skills@latest add SongshGeo/skills` 安装推荐的外部 skill；
    - 初始化 `memory-bank/`；
@@ -104,23 +111,24 @@ uv-only + Claude Code 工作流。
 ## 步骤 4：安装依赖
 
 ```bash
-# 安装所有依赖（包括开发依赖和文档依赖）
-uv sync --all-extras
+# 安装运行时依赖 + dev 依赖组
+uv sync
 
-# 或只安装开发依赖
-uv sync --dev
+# 同时安装文档依赖组（docs）
+uv sync --all-groups
 ```
 
-安装完成后，依赖会被安装到虚拟环境中。
+安装完成后，依赖会被安装到虚拟环境中。开发与文档工具以 PEP 735
+`[dependency-groups]`（`dev`、`docs`）的形式定义，`uv.lock` 已提交到仓库。
 
 ## 步骤 5：设置 Git hooks
 
 ```bash
 # 安装 pre-commit hooks
-pre-commit install
+uv run pre-commit install
 
 # 首次运行所有检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 ## 步骤 6：验证安装
@@ -146,9 +154,10 @@ make report
 ### 项目结构
 
 ```
-src/
+src/my_project/    # 包目录（由配置脚本从 src/songshgeo/ 重命名而来）
 ├── core/          # 核心业务逻辑
 └── api/           # API 接口
+tests/
 ├── conftest.py             # pytest 配置
 ├── test_configure_project.py  # 配置脚本测试
 └── test_*.py               # 其他测试文件
@@ -168,7 +177,7 @@ uv run pytest
 
 ### 添加新功能
 
-1. 在 `src/` 目录下添加您的代码
+1. 在 `src/<导入名>/` 目录（如 `src/my_project/`）下添加您的代码
 2. 在 `tests/` 目录下添加对应的测试文件
 3. 运行测试确保功能正常
 
@@ -178,7 +187,7 @@ uv run pytest
 # tests/test_my_module.py
 def test_my_function():
     """Test my function."""
-    from src.my_module import my_function
+    from my_project.my_module import my_function
 
     assert my_function() == expected_value
 ```
@@ -189,21 +198,21 @@ def test_my_function():
 # 添加运行时依赖
 uv add numpy pandas
 
-# 添加开发依赖
-uv add --optional dev pytest-cov
+# 添加开发依赖（dev 依赖组）
+uv add --dev pytest-cov
 
-# 添加文档依赖
-uv add --optional docs mkdocs
+# 添加文档依赖（docs 依赖组）
+uv add --group docs mkdocs
 ```
 
 ### 运行代码
 
 ```bash
 # 使用 uv 运行
-uv run python src/your_script.py
+uv run python -m my_project.main
 
 # 或激活虚拟环境
-uv shell
+source .venv/bin/activate
 ```
 
 ## 步骤 8：代码质量检查
@@ -229,27 +238,27 @@ make tox-list
 
 ```bash
 # 运行所有检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 
 # 运行特定检查
-pre-commit run black --all-files
-pre-commit run flake8 --all-files
-pre-commit run interrogate --all-files
+uv run pre-commit run ruff-check --all-files
+uv run pre-commit run ruff-format --all-files
+uv run pre-commit run interrogate --all-files
 ```
 
 ### 手动运行工具
 
 ```bash
 # 代码格式化
-black .
-ruff format .
+uv run ruff format .
 
 # 代码检查
-flake8 src/
-mypy src/
+uv run ruff check .
+uv run ruff check --fix .   # 自动修复
+uv run pre-commit run mypy --all-files
 
 # 文档覆盖率
-interrogate src/
+uv run interrogate src/
 ```
 
 ## 下一步
@@ -269,10 +278,10 @@ A: 本模板仅使用 uv。uv 由 Rust 编写，速度极快，在一个工具�
 
 A: uv 默认使用 `.venv` 目录。
 
-查看虚拟环境位置：
+查看当前使用的 Python 解释器：
 
 ```bash
-uv info
+uv run which python
 ```
 
 ### Q: 如何添加 Python 版本测试？
@@ -289,13 +298,13 @@ A:
 
 ```bash
 # 启动文档服务器
-uv run mkdocs serve
+make docs
 
-# 构建静态文档
-uv run mkdocs build
+# 构建静态文档（英文 + 中文）
+make docs-build
 ```
 
-文档将生成在 `site/` 目录。
+文档将生成在 `site/` 目录（中文版位于 `site/zh/`）。
 
 ### Q: 如何发布到 PyPI？
 

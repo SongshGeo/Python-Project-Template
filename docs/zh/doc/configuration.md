@@ -1,6 +1,6 @@
 # 配置说明
 
-[中文](configuration.md) | [English](https://songshgeo.github.io/project_template/en/doc/configuration/)
+[中文](configuration.md) | [English](https://songshgeo.github.io/Python-Project-Template/doc/configuration/)
 
 本模板包含多种配置文件，用于管理项目的各个方面。本章节详细说明各个配置文件的作用和配置方法。
 
@@ -20,54 +20,55 @@ name = "project-name"
 version = "1.0.0"
 description = "Project description"
 requires-python = ">=3.10,<3.14"
-dependencies = [
-    "package1>=1.0.0",
-    "package2>=2.0.0",
-]
+dependencies = []  # 运行时依赖（模板默认为空）
 
-[project.optional-dependencies]
+# 开发工具依赖（PEP 735），不会作为 extras 发布
+[dependency-groups]
 dev = [
-    "pytest>=7.0.0",
-    "black>=23.0.0",
+    "pytest>=7.2.1",
+    "ruff>=0.17.7",
+    "pre-commit>=4.6.2",
+    # ...
 ]
 docs = [
-    "mkdocs>=1.4.0",
+    "mkdocs>=1.4.2",
+    "mkdocs-material>=9.1.6",
+    # ...
 ]
 ```
 
-本模板仅使用 uv。依赖统一定义在 `[project]` 和 `[project.optional-dependencies]` 中，
-使用 `uv add` / `uv add --optional <分组>` 进行管理。
+本模板仅使用 uv。运行时依赖定义在 `[project.dependencies]` 中，开发和文档工具定义在
+PEP 735 的 `[dependency-groups]`（`dev`、`docs`）中，分别使用 `uv add`、`uv add --dev`、
+`uv add --group docs` 进行管理。`uv sync` 安装运行时依赖和 `dev` 组，`uv sync --all-groups`
+还会安装 `docs` 组。`uv.lock` 已提交到仓库，CI 中使用 `uv sync --locked` 安装。
+
+包代码位于 `src/<导入名>/`（模板中为 `src/songshgeo/`，配置脚本会将其重命名），
+Hatchling 会自动发现该目录，无需显式列出 packages。
 
 #### 工具配置
 
 ```toml
-# Black 配置
-[tool.black]
-line-length = 88
-target-version = ['py310', 'py311', 'py312', 'py313']
-
-# Ruff 配置
+# Ruff 配置（检查 + 格式化，取代 Black、isort、Flake8）
 [tool.ruff]
 line-length = 88
 target-version = "py310"
-select = ["E", "F", "I", "N", "W", "B", "C4", "UP"]
 
-# MyPy 配置
-[tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, B bugbear, UP pyupgrade,
+# C4 comprehensions, SIM simplify, C90 mccabe complexity.
+select = ["E", "W", "F", "I", "B", "UP", "C4", "SIM", "C90"]
+ignore = ["E501"]  # 行长交给 formatter 处理
+
+[tool.ruff.lint.mccabe]
+max-complexity = 18
 
 # Interrogate 配置
 [tool.interrogate]
 fail-under = 80
 ignore-init-module = true
-
-# Flake8 配置
-[tool.flake8]
-max-line-length = 88
-max-complexity = 10
 ```
+
+MyPy 没有单独的配置段，通过 pre-commit hook 以 `--ignore-missing-imports` 参数运行。
 
 ### tox.ini
 
@@ -79,28 +80,19 @@ max-complexity = 10
 [tox]
 # 指定要测试的 Python 版本
 envlist = py310, py311, py312, py313
-
-# 隔离构建
-isolated_build = true
+# 使用 tox-uv 通过 uv 创建环境
+requires = tox-uv>=1.29
 
 [testenv]
-# 外部命令白名单
-whitelist_externals = uv
+# 用 uv.lock 中锁定的版本安装项目和 dev 依赖组（uv sync --locked）
+runner = uv-venv-lock-runner
+dependency_groups = dev
 
-# 安装依赖命令
-commands_pre = uv sync --dev
-
-# 运行测试命令
-commands = uv run pytest
-
-# 覆盖率报告
-commands =
-    uv run pytest --cov=src --cov-report=html
-    uv run pytest --cov=src --cov-report=term
-
-[testenv:docs]
-commands = uv run mkdocs build
+# 运行测试
+commands = pytest {posargs}
 ```
+
+运行方式：`make tox`、`uv run tox` 或 `uv run tox -e py311`。
 
 ### .pre-commit-config.yaml
 
@@ -110,26 +102,31 @@ commands = uv run mkdocs build
 
 ```yaml
 repos:
-  # Black - 代码格式化
-  - repo: https://github.com/psf/black
-    rev: '24.1.0'
-    hooks:
-      - id: black
-      - id: black-jupyter  # Jupyter notebooks
-
-  # Ruff - 代码检查
+  # Ruff - 代码检查、import 排序和格式化（Python 文件和 notebook）
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.0
+    rev: v0.17.7
     hooks:
-      - id: ruff
+      - id: ruff-check
+        args: [--fix]
       - id: ruff-format
 
   # nbstripout - Notebook 管理
   - repo: https://github.com/kynan/nbstripout
-    rev: 0.8.1
+    rev: 0.9.2
     hooks:
       - id: nbstripout
-        args: ['--keep-output']  # 保留输出
+        args: ["--keep-output"]  # 保留输出
+
+  # 通用文件检查
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-ast
+      - id: check-toml
+      - id: check-yaml
+        args: [--unsafe]  # mkdocs 配置使用 !!python/name 标签
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
 
   # Interrogate - 文档覆盖率
   - repo: https://github.com/econchick/interrogate
@@ -137,18 +134,27 @@ repos:
     hooks:
       - id: interrogate
         args: [--verbose, --fail-under=80]
+
+  # MyPy - 类型检查
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        args: [--ignore-missing-imports]
 ```
+
+`pre-commit` 位于 dev 依赖组中，使用 `uv run pre-commit install` 安装 hooks。
 
 ### makefile
 
 **作用：** 定义常用命令的快捷方式。
 
-**当前命令：**
+**当前命令（简化版）：**
 
 ```makefile
-# 安装依赖并初始化
+# 安装依赖（运行时 + dev 组；DOCS=1 时加上 --group docs）并初始化
 setup:
-    @uv sync --all-extras
+    @uv sync --no-install-project
     @make configure-project
 
 # 运行测试
@@ -162,6 +168,17 @@ report:
 # 配置项目
 configure-project:
     @uv run python scripts/configure_project.py
+
+# 文档：本地预览 / 构建英文 + 中文
+docs:
+    @uv run --group docs mkdocs serve
+docs-build:
+    @uv run --group docs mkdocs build -f mkdocs.en.yml
+    @uv run --group docs mkdocs build -f mkdocs.zh.yml
+
+# 多版本测试
+tox:
+    @uv run tox
 ```
 
 **添加自定义命令：**
@@ -169,12 +186,12 @@ configure-project:
 ```makefile
 # 格式化代码
 format:
-	@black src/ tests/
-	@isort src/ tests/
+	@uv run ruff check --fix .
+	@uv run ruff format .
 
 # 类型检查
 typecheck:
-	@mypy src/
+	@uv run pre-commit run mypy --all-files
 
 # 清理临时文件
 clean:
@@ -182,29 +199,40 @@ clean:
 	@find . -type d -name __pycache__ -exec rm -rf {} +
 	@find . -type f -name "*.pyc" -delete
 
-# 构建文档
-docs:
-	@uv run mkdocs build
 ```
 
 ### .github/workflows/
 
 **作用：** GitHub Actions 工作流配置。
 
+所有工作流都通过 `astral-sh/setup-uv@v10.4.2` 安装 uv，并使用 `uv sync --locked` 安装依赖。
+
+#### ci.yml
+
+**作用：** 在推送到 main/master/dev 分支和 Pull Request 时运行 pre-commit 检查，
+并在 Python 3.10–3.13 上运行 pytest。
+
+#### docs.yml
+
+**作用：** 推送到 master/main 且修改了文档相关文件时，构建 MkDocs 文档（英文位于站点根目录，
+中文位于 `/zh/`）并部署到 GitHub Pages。
+
 #### release-please.yml
 
-**作用：** 自动化版本发布流程。
+**作用：** 使用 `googleapis/release-please-action@v5` 自动化版本发布流程，配置读取自
+`release-please-config.json` 和 `.release-please-manifest.json`。
 
 主要步骤：
 1. 创建 release PR
-2. 发布到 PyPI
-3. 创建 GitHub release
+2. 合并后创建 GitHub release 和 tag
+3. 发布到 PyPI（可选）
 
-**配置 PyPI token：**
+**启用 PyPI 发布（可选）：**
 
-1. 创建 PyPI API token
-2. 添加到 GitHub Secrets：`PYPI_TOKEN`
-3. 工作流会自动使用它
+1. 创建 PyPI API token，添加到 GitHub Secrets：`PYPI_TOKEN`
+2. 在 Settings → Secrets and variables → Actions → Variables 中添加仓库变量
+   `PUBLISH_TO_PYPI`，值为 `true`
+3. 工作流会通过 `UV_PUBLISH_TOKEN` 环境变量使用该 token 执行 `uv build` 和 `uv publish`
 
 ## 项目特定配置
 
@@ -264,24 +292,26 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 ```json
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-  "python.formatting.provider": "black",
-  "python.linting.enabled": true,
-  "python.linting.flake8Enabled": true,
-  "python.linting.mypyEnabled": true,
   "python.testing.pytestEnabled": true,
-  "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.organizeImports": true
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit",
+      "source.organizeImports": "explicit"
+    }
   }
 }
 ```
 
+需要安装 Ruff 扩展（`charliermarsh.ruff`），它会读取 `pyproject.toml` 中的 `[tool.ruff]` 配置。
+
 ### PyCharm
 
 1. 设置 Python 解释器为虚拟环境
-2. 启用 Black 格式化
+2. 安装 Ruff 插件并启用 Ruff 格式化与检查
 3. 配置 pytest 为测试框架
-4. 启用 flake8 和 mypy 检查
+4. 启用 mypy 检查
 
 ## 配置优先级
 
@@ -298,11 +328,8 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 编辑 `pyproject.toml`：
 
 ```toml
-[tool.black]
-line-length = 100  # 更改行长度
-
 [tool.ruff]
-line-length = 100
+line-length = 100  # 更改行长度（同时作用于 ruff check 和 ruff format）
 ```
 
 ### 修改 Python 版本
@@ -345,7 +372,7 @@ setting2 = "value2"
 
 ### Q: 如何修改依赖版本？
 
-A: 编辑 `pyproject.toml`，然后运行：
+A: 编辑 `pyproject.toml`，然后运行（并提交更新后的 `uv.lock`）：
 
 ```bash
 uv lock
@@ -356,15 +383,8 @@ uv lock
 A: 在各工具的配置段添加 exclude 选项：
 
 ```toml
-[tool.black]
-exclude = '''
-/(
-    \.git
-    | \.venv
-    | build
-    | dist
-)/
-'''
+[tool.ruff]
+extend-exclude = ["build", "dist"]  # .git、.venv 等已默认排除
 ```
 
 ### Q: 如何使用不同的 Python 版本？

@@ -1,6 +1,6 @@
 # Python 项目模板
 
-[中文](index.md) | [English](https://songshgeo.github.io/project_template/en/)
+[中文](index.md) | [English](https://songshgeo.github.io/Python-Project-Template/)
 
 一个现代化的 Python 项目模板，集成了最佳实践和完整的开发工具链。
 
@@ -11,7 +11,7 @@
     - 🔧 使用 `pre-commit` 进行代码质量检查
     - 📝 使用 `mkdocs` 生成文档网站
     - 🎯 使用 `interrogate` 确保文档覆盖率
-    - 🔍 使用 `ruff`, `flake8`, `mypy` 进行代码检查
+    - 🔍 使用 `ruff`（检查 + 格式化）和 `mypy` 进行代码检查
 
 ## 快速开始
 
@@ -25,7 +25,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ```bash
 # 克隆模板
-git clone https://github.com/SongshGeo/project_template.git my-project
+git clone https://github.com/SongshGeo/Python-Project-Template.git my-project
 cd my-project
 
 # 初始化项目
@@ -42,7 +42,7 @@ make test
 make report
 
 # 运行代码检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 !!! tip "需要帮助？"
@@ -52,7 +52,7 @@ pre-commit run --all-files
 
 ```tree
 .
-├── src/                    # 源代码
+├── src/<包名>/            # 源代码（如 src/my_project/）
 ├── tests/                  # 测试
 ├── config/                 # 配置文件
 ├── docs/                   # 文档
@@ -68,9 +68,7 @@ pre-commit run --all-files
 - **uv**：极快的包管理器；本模板仅使用 uv
 
 ### 代码质量
-- Black：代码格式化
-- Ruff：极快的代码检查
-- Flake8：代码风格检查
+- Ruff：极快的代码检查与格式化（替代 Black、isort、Flake8）
 - MyPy：类型检查
 - Interrogate：文档覆盖率
 
@@ -100,8 +98,8 @@ pre-commit run --all-files
 | 功能 | 工具 | 说明 |
 |------|------|------|
 | 包管理 | uv | 现代化的依赖管理 |
-| 代码格式化 | Black, Ruff | 统一的代码风格 |
-| 代码检查 | Ruff, Flake8, MyPy | 多层代码质量保证 |
+| 代码格式化 | Ruff | 统一的代码风格 |
+| 代码检查 | Ruff, MyPy | 多层代码质量保证 |
 | 测试框架 | Pytest, Tox | 全面的测试支持 |
 | 测试报告 | Allure | 美观的测试报告 |
 | 文档生成 | MkDocs | 专业的文档网站 |
@@ -144,5 +142,5 @@ make configure-project
 ## 相关链接
 
 - 📖 [详细文档](doc/quick-start.md)
-- 🔧 [GitHub 仓库](https://github.com/SongshGeo/project_template)
+- 🔧 [GitHub 仓库](https://github.com/SongshGeo/Python-Project-Template)
 - 👤 [作者主页](https://cv.songshgeo.com/)

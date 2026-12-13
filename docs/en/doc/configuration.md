@@ -1,6 +1,6 @@
 # Configuration Guide
 
-[English](configuration.md) | [中文](https://songshgeo.github.io/project_template/zh/doc/configuration/)
+[English](configuration.md) | [中文](https://songshgeo.github.io/Python-Project-Template/zh/doc/configuration/)
 
 This template includes multiple config files for project metadata, tooling, and CI.
 
@@ -22,44 +22,50 @@ dependencies = [
     "package2>=2.0.0",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=7.0.0", "black>=23.0.0"]
-docs = ["mkdocs>=1.4.0"]
+# PEP 735 dependency groups: not published as extras
+[dependency-groups]
+dev = ["pytest>=7.2.1", "ruff>=0.17.7", "pre-commit>=4.6.2"]
+docs = ["mkdocs>=1.4.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 ```
 
-This template is uv-only. Dependencies live under `[project]` and
-`[project.optional-dependencies]`; manage them with `uv add` / `uv add --optional <group>`.
+This template is uv-only. Runtime dependencies live under `[project.dependencies]`
+(empty in the template); dev and docs tooling live in the `dev` and `docs`
+`[dependency-groups]`. Manage them with `uv add` / `uv add --dev` /
+`uv add --group docs`. `uv sync` installs runtime + `dev`; `uv sync --all-groups`
+also installs `docs`. `uv.lock` is committed and CI installs with `uv sync --locked`.
+
+Hatchling auto-discovers the package at `src/<import_name>/` (`src/songshgeo/`
+until the config script renames it), so no explicit packages list is needed.
 
 #### Tool configs
 
 ```toml
-# Black
-[tool.black]
-line-length = 88
-target-version = ['py310', 'py311', 'py312', 'py313']
-
-# Ruff
+# Ruff: the only linter/formatter (replaces black, isort, flake8)
 [tool.ruff]
 line-length = 88
 target-version = "py310"
-select = ["E", "F", "I", "N", "W", "B", "C4", "UP"]
 
-# MyPy
-[tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, B bugbear, UP pyupgrade,
+# C4 comprehensions, SIM simplify, C90 mccabe complexity.
+select = ["E", "W", "F", "I", "B", "UP", "C4", "SIM", "C90"]
+ignore = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 18
 
 # Interrogate
 [tool.interrogate]
 fail-under = 80
 ignore-init-module = true
-
-# Flake8
-[tool.flake8]
-max-line-length = 88
-max-complexity = 10
 ```
+
+MyPy has no `[tool.mypy]` section; it runs as a pre-commit hook with
+`--ignore-missing-imports`.
 
 ### tox.ini
 Multi-version test matrix.
@@ -67,49 +73,59 @@ Multi-version test matrix.
 ```ini
 [tox]
 envlist = py310, py311, py312, py313
-isolated_build = true
+requires = tox-uv>=1.29
 
 [testenv]
-whitelist_externals = uv
-commands_pre = uv sync --dev
-commands = uv run pytest
-commands =
-    uv run pytest --cov=src --cov-report=html
-    uv run pytest --cov=src --cov-report=term
-
-[testenv:docs]
-commands = uv run mkdocs build
+# install the project + dev group pinned in uv.lock
+runner = uv-venv-lock-runner
+dependency_groups = dev
+commands = pytest {posargs}
 ```
+
+Run with `make tox`, `uv run tox` or `uv run tox -e py311`.
 
 ### .pre-commit-config.yaml
 Git hooks for automated checks.
 
 ```yaml
 repos:
-  - repo: https://github.com/psf/black
-    rev: '24.1.0'
-    hooks:
-      - id: black
-      - id: black-jupyter
-
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.0
+    rev: v0.17.7
     hooks:
-      - id: ruff
+      - id: ruff-check
+        args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/kynan/nbstripout
-    rev: 0.8.1
+    rev: 0.9.2
     hooks:
       - id: nbstripout
-        args: ['--keep-output']
+        args: ["--keep-output"]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-ast
+      - id: check-toml
+      - id: check-yaml
+        args: [--unsafe]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
 
   - repo: https://github.com/econchick/interrogate
     rev: 1.7.0
     hooks:
       - id: interrogate
         args: [--verbose, --fail-under=80]
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        args: [--ignore-missing-imports]
 ```
+
+Install and run with `uv run pre-commit install` / `uv run pre-commit run --all-files`.
 
 ### makefile
 Command shortcuts.
@@ -117,7 +133,7 @@ Command shortcuts.
 ```makefile
 # Install deps and init
 setup:
-    @uv sync --all-extras
+    @uv sync --no-install-project   # dev group by default; DOCS=1 adds --group docs
     @make configure-project
 
 # Run tests
@@ -137,11 +153,11 @@ Custom commands example:
 
 ```makefile
 format:
-	@black src/ tests/
-	@isort src/ tests/
+	@uv run ruff check --fix .
+	@uv run ruff format .
 
 typecheck:
-	@mypy src/
+	@uv run pre-commit run mypy --all-files
 
 clean:
 	@rm -rf build/ dist/ *.egg-info
@@ -149,19 +165,32 @@ clean:
 	@find . -type f -name "*.pyc" -delete
 
 docs:
-	@uv run mkdocs build
+	@uv run --group docs mkdocs build
 ```
+
+(The template already ships `make docs` (serve) and `make docs-build` (en + zh).)
 
 ### .github/workflows/
 GitHub Actions configuration.
 
-#### release-please.yml
-Automated release flow:
-1. Create release PR
-2. Publish to PyPI
-3. Create GitHub release
+All workflows install uv with `astral-sh/setup-uv@v10.4.2`.
 
-PyPI secret: `PYPI_TOKEN`.
+#### ci.yml
+Runs pre-commit and pytest (Python 3.10–3.13, `uv sync --locked`) on pushes to
+`main`/`master`/`dev` and on pull requests.
+
+#### docs.yml
+Builds the MkDocs site (English at the root, Chinese under `/zh/`) and deploys it
+to GitHub Pages on pushes to `master`/`main` that touch the docs.
+
+#### release-please.yml
+Automated release flow (`googleapis/release-please-action@v5`, configured by
+`release-please-config.json` + `.release-please-manifest.json`):
+1. Create/update the release PR
+2. Create the GitHub release and tag when it is merged
+3. Publish to PyPI — only when the repo variable `PUBLISH_TO_PYPI` is `"true"`
+
+PyPI secret: `PYPI_TOKEN` (passed to `uv publish` as `UV_PUBLISH_TOKEN`).
 
 ## Project-specific Config
 
@@ -214,26 +243,28 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 ### VS Code (optional)
 
+Install the Ruff extension (`charliermarsh.ruff`), then:
+
 ```json
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-  "python.formatting.provider": "black",
-  "python.linting.enabled": true,
-  "python.linting.flake8Enabled": true,
-  "python.linting.mypyEnabled": true,
   "python.testing.pytestEnabled": true,
-  "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    "source.organizeImports": true
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit",
+      "source.organizeImports": "explicit"
+    }
   }
 }
 ```
 
 ### PyCharm
 1. Set interpreter to project venv
-2. Enable Black formatting
+2. Use the Ruff plugin for linting and formatting
 3. Configure pytest
-4. Enable flake8 and mypy
+4. Enable mypy
 
 ## Config Priority
 1. CLI args
@@ -247,9 +278,6 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 ### Change code style
 
 ```toml
-[tool.black]
-line-length = 100
-
 [tool.ruff]
 line-length = 100
 ```
@@ -291,20 +319,16 @@ Edit `pyproject.toml`, then:
 
 ```bash
 uv lock
+uv sync
 ```
+
+Commit the updated `uv.lock`.
 
 ### Ignore files/dirs?
 
 ```toml
-[tool.black]
-exclude = '''
-/(
-    \.git
-    | \.venv
-    | build
-    | dist
-)/
-'''
+[tool.ruff]
+extend-exclude = ["build", "dist"]
 ```
 
 ### Use another Python version?
