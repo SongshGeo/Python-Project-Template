@@ -86,7 +86,7 @@ make test               # uv run pytest
 make report             # uv run allure serve tmp/allure_results
 make configure-project  # re-run the config wizard
 make docs               # uv run mkdocs serve
-make docs-build         # uv run mkdocs build
+make docs-build         # build en (site/) + zh (site/zh/)
 make tox                # tox across Python 3.10–3.13
 make tox-e pyversion=py311
 ```

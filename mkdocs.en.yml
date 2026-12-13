@@ -1,13 +1,13 @@
 site_name: Python Project Template
 site_description: A modern Python project template
 site_author: SongshGeo
-site_url: https://songshgeo.github.io/project_template/
+site_url: https://songshgeo.github.io/Python-Project-Template/
 docs_dir: docs/en
 site_dir: site
 
-repo_name: SongshGeo/project_template
-repo_url: https://github.com/SongshGeo/project_template
-edit_uri: edit/main/docs/en/
+repo_name: SongshGeo/Python-Project-Template
+repo_url: https://github.com/SongshGeo/Python-Project-Template
+edit_uri: edit/master/docs/en/
 
 copyright: Copyright &copy; 2024 SongshGeo
 
@@ -72,11 +72,11 @@ plugins:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/SongshGeo/project_template
+      link: https://github.com/SongshGeo/Python-Project-Template
   alternate:
     - name: English
-      link: /project_template/
+      link: /Python-Project-Template/
       lang: en
     - name: 中文
-      link: /project_template/zh/
+      link: /Python-Project-Template/zh/
       lang: zh

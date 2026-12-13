@@ -75,7 +75,8 @@ docs:
 	@env -u VIRTUAL_ENV uv run mkdocs serve
 
 docs-build:
-	@env -u VIRTUAL_ENV uv run mkdocs build
+	@env -u VIRTUAL_ENV uv run mkdocs build -f mkdocs.en.yml
+	@env -u VIRTUAL_ENV uv run mkdocs build -f mkdocs.zh.yml
 
 tox:
 	@echo "$(MSG_TOX_ALL)"
