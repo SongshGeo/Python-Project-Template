@@ -5,7 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "docs/**"
-      - "mkdocs.*.yml"
+      - "zensical.toml"
       - "src/**"
       - "pyproject.toml"
       - "uv.lock"
@@ -23,6 +23,9 @@ concurrency:
 
 jobs:
   deploy:
+    # The template repository publishes template-site/ instead (see
+    # template-site.yml); every project made from it publishes docs/.
+    if: github.repository != 'SongshGeo/Python-Project-Template'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -39,13 +42,10 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --group docs
 
-      - name: Build documentation (en + zh)
+      - name: Build documentation
         run: |
-          # English at the site root, Chinese under site/zh/
-          uv run --group docs mkdocs build --strict -f mkdocs.en.yml
-          uv run --group docs mkdocs build --strict -f mkdocs.zh.yml
+          uv run --group docs zensical build --clean --strict
           test -f site/index.html
-          test -f site/zh/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

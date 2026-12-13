@@ -72,11 +72,10 @@ configure-project: check-package-manager
 	@env -u VIRTUAL_ENV uv run python scripts/configure_project.py
 
 docs:
-	@env -u VIRTUAL_ENV uv run --group docs mkdocs serve
+	@env -u VIRTUAL_ENV uv run --group docs zensical serve
 
 docs-build:
-	@env -u VIRTUAL_ENV uv run --group docs mkdocs build -f mkdocs.en.yml
-	@env -u VIRTUAL_ENV uv run --group docs mkdocs build -f mkdocs.zh.yml
+	@env -u VIRTUAL_ENV uv run --group docs zensical build --clean --strict
 
 tox:
 	@echo "$(MSG_TOX_ALL)"

@@ -23,8 +23,10 @@ High-level layout (each path is the source-of-truth):
 - `scripts/` — maintenance tooling; `configure_project.py` initializes project
   metadata (name/description → pyproject `[project]`, release-please, README,
   CHANGELOG). Runs interactively or via `--name/--description`.
-- `docs/` — MkDocs Material, mirrored `docs/en` + `docs/zh`, built by
-  `.github/workflows/docs.yml`.
+- `docs/` + `zensical.toml` — the project's own docs (a short skeleton),
+  built with Zensical by `.github/workflows/docs.yml`. That workflow is
+  skipped in the template repository, which publishes `template-site/`
+  instead (template-only, removed on setup).
 - Packaging: PEP 621 `[project]` in `pyproject.toml`, **hatchling** build
   backend, managed with **uv**. Releases via release-please + PyPI publish.
 

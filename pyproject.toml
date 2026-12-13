@@ -31,27 +31,16 @@ dev = [
     "ruff>=0.17.7",
 ]
 docs = [
-    "mkdocs>=1.4.2",
-    "mike>=2.0.0",
-    "mkdocs-material>=9.1.6",
-    "mkdocs-git-revision-date-localized-plugin>=1.2.0",
-    "mkdocs-minify-plugin>=0.6.4",
-    "mkdocs-redirects>=1.2.0",
-    "mkdocs-awesome-pages-plugin>=2.8.0",
-    "mkdocs-git-authors-plugin>=0.7.0",
-    "mkdocstrings[python]>=0.24.0",
-    "mkdocs-bibtex>=2.8.16",
-    "mkdocs-macros-plugin>=0.7.0",
-    "mkdocs-jupyter>=0.24.1",
-    "mkdocs-callouts>=1.9.0",
-    "mkdocs-glightbox>=0.3.2",
-    "mkdocs-ezlinks-plugin>=0.1.14",
-    "mkdocs-exclude>=1.0.2",
+    "zensical>=0.1.6",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# Zensical needs Python >= 3.11; the package itself still supports 3.10.
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.11" }
 
 # Hatchling finds the package at src/<import name> (src/songshgeo until
 # scripts/configure_project.py renames it), so no explicit packages list.

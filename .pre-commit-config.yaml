@@ -21,8 +21,6 @@ repos:
       - id: check-ast
       - id: check-toml
       - id: check-yaml
-        # mkdocs configs use !!python/name tags; check syntax only.
-        args: [--unsafe]
       - id: end-of-file-fixer
       - id: trailing-whitespace
 
