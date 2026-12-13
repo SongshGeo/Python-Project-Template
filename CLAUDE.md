@@ -31,7 +31,8 @@ implementation plans live in `memory-bank/plans/`.
 - **Comments:** preserve existing comments; match the surrounding style.
 - **Error handling:** avoid bare/broad `try…except` that silently swallows
   exceptions — let failures surface or handle them explicitly with logging.
-- **Style:** Black (88 cols), isort (`--profile black`), Ruff (lint + format).
+- **Style:** Ruff for lint, import sorting and formatting (88 cols; config in
+  `[tool.ruff]`). Ruff replaces Black, isort and flake8 — do not add them back.
   Docstring coverage is gated by interrogate (`--fail-under=80`).
 - **Dependencies:** manage with `uv` only (`uv add`, `uv sync`). Runtime deps go
   in `[project.dependencies]` (`uv add <pkg>`); dev/docs tooling goes in PEP 735
