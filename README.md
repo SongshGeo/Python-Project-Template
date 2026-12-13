@@ -18,18 +18,12 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ### 2) Create a new project
 
+On GitHub, select **Use this template** to create your repository and then clone it. Alternatively, use the GitHub CLI:
+
 ```bash
-# Clone this template
-git clone https://github.com/SongshGeo/Python-Project-Template.git my-project
+gh repo create my-project --template SongshGeo/Python-Project-Template --private --clone
 cd my-project
-
-# Initialize the project (configure name/description)
 make setup
-
-# Manual configuration (optional, if make setup is skipped)
-make configure-project
-# or run directly (uv installs the dev group automatically)
-uv run python scripts/configure_project.py --name my-project --description "..."
 ```
 
 **What the config script does**
@@ -46,24 +40,10 @@ uv run python scripts/configure_project.py --name my-project --description "..."
 - **Project name**: used in package/config
 - **Project description**: short project summary
 
-### Optional: install dependencies only
-
-```bash
-uv sync               # runtime + dev group
-uv sync --all-groups  # also the docs group
-```
-
 ### 3) Develop
 
 ```bash
-# Run tests
 make test
-
-# View test report
-make report
-
-# Run pre-commit checks
-uv run pre-commit run --all-files
 ```
 
 ## Use with Claude Code
@@ -99,10 +79,16 @@ skills.
 │   ├── conftest.py         # pytest config
 │   └── helper.py           # test helpers
 ├── config/                 # Configuration
+│   ├── ds/                 # Platform-specific settings
 │   └── config.yaml         # Main config
 ├── docs/                   # Your project's docs (skeleton, Zensical)
 ├── scripts/                # Utility scripts
 │   └── configure_project.py
+├── memory-bank/
+├── .claude/
+├── .github/
+├── CLAUDE.md
+├── playground.ipynb
 ├── pyproject.toml          # Project config (uv, PEP 621/735, ruff)
 ├── uv.lock                 # Locked dependencies (committed)
 ├── tox.ini                 # Multi-Python testing (tox-uv)
@@ -120,7 +106,7 @@ skills.
 3. pytest unit tests
 4. allure reports
 5. nbstripout for notebooks (keep outputs)
-6. pre-commit for linting
+6. pre-commit hooks for running checks
 7. Zensical for docs (successor to Material for MkDocs)
 8. uv package manager
 9. interrogate doc coverage
@@ -132,85 +118,6 @@ skills.
 15. GitHub Actions CI: pre-commit + tests on 3.11-3.14
 16. release-please versioning (opt-in PyPI publishing)
 17. Interactive bilingual tour of the template (not inherited by your project)
-
-## Common Commands
-
-### Dev workflow
-
-```bash
-# Install all deps
-make setup
-
-# Run tests
-make test
-
-# Matrix tests (Python 3.11-3.14)
-make tox
-
-# Test report
-make report
-
-# Configure project metadata
-make configure-project
-
-# Serve docs
-make docs
-```
-
-**Note:** The Makefile uses uv. If uv isn't installed, it prints an install hint.
-
-### Using uv (recommended)
-
-```bash
-# Install deps (runtime + dev group; add --all-groups for docs)
-uv sync
-
-# Run tests
-uv run pytest
-
-# Run any Python command
-uv run python your_script.py
-
-# Add a dependency
-uv add package-name
-
-# Add a dev dependency (PEP 735 dependency group)
-uv add --dev package-name
-```
-
-### Code quality
-
-```bash
-# Install pre-commit hooks
-uv run pre-commit install
-
-# Run all checks
-uv run pre-commit run --all-files
-
-# Run specific checks
-uv run ruff check --fix .                      # lint (+ import sorting)
-uv run ruff format .                           # format
-uv run pre-commit run interrogate --all-files  # doc coverage
-```
-
-### Multi-Python testing
-
-```bash
-# All versions (via Makefile)
-make tox
-
-# Specific version
-make tox-e pyversion=py311
-
-# List envs
-make tox-list
-
-# Direct tox
-uv run tox           # all versions
-uv run tox -e py311  # Python 3.11
-uv run tox list      # show envs
-uv run tox -p        # parallel
-```
 
 ## Documentation
 
@@ -239,25 +146,6 @@ Set **Settings → Pages → Source** to **GitHub Actions** once.
 release-please opens a release PR from Conventional Commits on `master`;
 merging it tags the release. To also publish to PyPI, set the repository
 variable `PUBLISH_TO_PYPI=true` and the secret `PYPI_TOKEN`.
-
-## FAQ
-
-### Q: How to start a new project?
-A: Run `make setup` to configure and install deps.
-
-### Q: How to add dependencies?
-
-```bash
-uv add package-name          # runtime deps
-uv add --dev package-name    # dev deps
-```
-
-### Q: How to run tests?
-
-```bash
-make test        # via Make
-uv run pytest    # direct
-```
 
 ## Contributing
 
