@@ -43,7 +43,7 @@ def calculate_total(items: list[dict[str, float]], tax_rate: float = 0.1) -> flo
     if not items:
         return 0.0
 
-    subtotal = sum(item['price'] for item in items)
+    subtotal = sum(item["price"] for item in items)
     if subtotal < 0:
         raise ValueError("Total cannot be negative")
 
@@ -167,6 +167,7 @@ counts: dict[str, int] = {"apple": 5, "banana": 3}
 
 # 容器类型（Python 3.8 及更早）
 from typing import List, Dict
+
 items: List[str] = ["apple", "banana"]
 counts: Dict[str, int] = {"apple": 5}
 ```
@@ -175,6 +176,7 @@ counts: Dict[str, int] = {"apple": 5}
 
 ```python
 from typing import Optional
+
 
 def find_user(user_id: str) -> Optional[dict]:
     """
@@ -195,6 +197,7 @@ def find_user(user_id: str) -> Optional[dict]:
 ```python
 from typing import Union
 
+
 def process_value(value: Union[int, str]) -> str:
     """Process integer or string value."""
     return str(value)
@@ -205,7 +208,8 @@ def process_value(value: Union[int, str]) -> str:
 ```python
 from typing import TypeVar, List
 
-T = TypeVar('T')
+T = TypeVar("T")
+
 
 def reverse(items: List[T]) -> List[T]:
     """Reverse a list of items."""
@@ -323,11 +327,14 @@ class TestExample:
         with pytest.raises(ValueError):
             example.calculate(-1)
 
-    @pytest.mark.parametrize("input_value,expected", [
-        (0, 0),
-        (5, 25),
-        (10, 100),
-    ])
+    @pytest.mark.parametrize(
+        "input_value,expected",
+        [
+            (0, 0),
+            (5, 25),
+            (10, 100),
+        ],
+    )
     def test_calculate_multiple(self, input_value, expected):
         """Test calculate with multiple inputs."""
         example = Example(input_value)
@@ -387,6 +394,7 @@ def process_large_dataset(data):
     for item in data:
         yield process_item(item)
 
+
 # 避免
 def process_large_dataset(data):
     """Process large dataset."""
@@ -404,13 +412,14 @@ def process_large_dataset(data):
 import cProfile
 import pstats
 
+
 def profile_code(func):
     """Profile a function."""
     profiler = cProfile.Profile()
     profiler.enable()
     result = func()
     profiler.disable()
-    profiler.dump_stats('profile.stats')
+    profiler.dump_stats("profile.stats")
     return result
 ```
 
@@ -422,6 +431,7 @@ def profile_code(func):
 import logging
 
 logger = logging.getLogger(__name__)
+
 
 def process_user_data(user_id: str) -> dict:
     """Process user data with proper error handling."""
@@ -443,6 +453,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 def important_operation(value: str) -> None:
     """Perform important operation with logging."""
     logger.info(f"Starting important operation with value: {value}")
@@ -460,6 +471,7 @@ def important_operation(value: str) -> None:
 ```python
 from contextlib import contextmanager
 
+
 @contextmanager
 def managed_resource(resource):
     """Context manager for resource management."""
@@ -468,6 +480,7 @@ def managed_resource(resource):
         yield resource
     finally:
         resource.close()
+
 
 # 使用
 with managed_resource(resource):

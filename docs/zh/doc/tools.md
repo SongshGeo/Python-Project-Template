@@ -349,10 +349,10 @@ profiler.enable()
 your_function()
 
 profiler.disable()
-profiler.dump_stats('tmp/profile.stats')
+profiler.dump_stats("tmp/profile.stats")
 
 # 启动可视化
-main(['tmp/profile.stats'])
+main(["tmp/profile.stats"])
 ```
 
 ## 版本管理

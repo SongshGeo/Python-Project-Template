@@ -68,9 +68,11 @@ Optional and unions:
 ```python
 from typing import Optional, Union
 
+
 def find_user(user_id: str) -> Optional[dict]:
     """Find user by ID."""
     ...
+
 
 def process_value(value: Union[int, str]) -> str:
     """Process integer or string value."""
@@ -83,6 +85,7 @@ Generics:
 from typing import TypeVar, List
 
 T = TypeVar("T")
+
 
 def reverse(items: List[T]) -> List[T]:
     """Reverse a list."""
@@ -213,6 +216,7 @@ Profile with `snakeviz`:
 ```python
 import cProfile
 
+
 def profile_code(func):
     """Profile a function."""
     profiler = cProfile.Profile()
@@ -231,6 +235,7 @@ def profile_code(func):
 import logging
 
 logger = logging.getLogger(__name__)
+
 
 def process_user_data(user_id: str) -> dict:
     """Process user data with proper error handling."""
@@ -252,6 +257,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 def important_operation(value: str) -> None:
     """Perform important operation with logging."""
     logger.info("Starting important operation with value: %s", value)
@@ -267,6 +273,7 @@ def important_operation(value: str) -> None:
 
 ```python
 from contextlib import contextmanager
+
 
 @contextmanager
 def managed_resource(resource):

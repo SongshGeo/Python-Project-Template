@@ -157,6 +157,7 @@ Example test:
 def test_my_function():
     """Test my function."""
     from src.my_module import my_function
+
     assert my_function() == expected_value
 ```
 
