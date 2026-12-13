@@ -98,8 +98,8 @@ skill 自动完成，而无需手动逐条运行命令：
 uv-only + Claude Code 工作流。
 
 !!! tip "协作上下文中枢"
-    根目录的 `CLAUDE.md`（权威的编码规范与 skill 索引）与顶层的 `memory-bank/`
-    是与 Claude Code 协作的共享上下文中枢。
+    根目录的 `AGENTS.md`（所有 agent 共用的编码规范）、`CLAUDE.md`（引入前者并索引
+    Claude skill）与顶层的 `memory-bank/` 是与 AI agent 协作的共享上下文中枢。
 
 ## 步骤 4：安装依赖
 

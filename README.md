@@ -71,11 +71,12 @@ project through **skills** instead of memorizing commands.
 3. For an **existing** project built from an older version of this template, run
    the **`upgrade-project`** skill instead (idempotent migration).
 
-Coding standards and the skill index live in [`CLAUDE.md`](CLAUDE.md); the
-persistent plan → architect → progress context lives in
-[`memory-bank/`](memory-bank/). See
+Coding standards live in [`AGENTS.md`](AGENTS.md), the single source read by
+Claude Code (via [`CLAUDE.md`](CLAUDE.md), which also indexes the skills),
+Cursor and other agents; the persistent plan → architect → progress context
+lives in [`memory-bank/`](memory-bank/). See
 [`.claude/recommended-skills.md`](.claude/recommended-skills.md) for the external
-skills. Cursor users share the same `memory-bank/` via `.cursor/rules/`.
+skills.
 
 ## Project Structure
 

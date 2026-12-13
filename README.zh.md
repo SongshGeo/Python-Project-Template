@@ -71,10 +71,10 @@ pre-commit run --all-files
    skill、并初始化共享的 memory bank。
 3. 对于用旧版模板创建的**存量项目**，改用 **`upgrade-project`** skill（幂等迁移）。
 
-编码规范与 skill 索引见 [`CLAUDE.md`](CLAUDE.md)；plan → architect → progress 的
-持久上下文位于 [`memory-bank/`](memory-bank/)；外部 skill 清单见
-[`.claude/recommended-skills.md`](.claude/recommended-skills.md)。Cursor 用户通过
-`.cursor/rules/` 共享同一份 `memory-bank/`。
+编码规范统一写在 [`AGENTS.md`](AGENTS.md)，Claude Code（经由
+[`CLAUDE.md`](CLAUDE.md) 引入，skill 索引也在其中）、Cursor 及其他 agent 共用这一份；
+plan → architect → progress 的持久上下文位于 [`memory-bank/`](memory-bank/)；外部
+skill 清单见 [`.claude/recommended-skills.md`](.claude/recommended-skills.md)。
 
 ## 项目结构
 

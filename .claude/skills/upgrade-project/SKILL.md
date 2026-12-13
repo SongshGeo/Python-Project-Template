@@ -1,6 +1,6 @@
 ---
 name: upgrade-project
-description: Idempotently migrate an existing project built from an older version of this template to the new Claude Code workflow — move .cursor/cache into the shared memory-bank, add missing .claude scaffolding (CLAUDE.md, skills, settings, recommended-skills), and optionally install the external skill pack. Use to modernize an old repo without touching already-configured metadata. Safe to run repeatedly.
+description: Idempotently migrate an existing project built from an older version of this template to the new Claude Code workflow — move .cursor/cache into the shared memory-bank, add missing agent scaffolding (AGENTS.md, CLAUDE.md, skills, settings, recommended-skills), and optionally install the external skill pack. Use to modernize an old repo without touching already-configured metadata. Safe to run repeatedly.
 ---
 
 # upgrade-project
@@ -15,7 +15,8 @@ exists, so it is safe to run more than once.
 Report what you find before changing anything:
 - Does `.cursor/cache/` exist (old memory-bank location)?
 - Does `memory-bank/` already exist?
-- Do `CLAUDE.md` and `.claude/skills/` exist?
+- Do `AGENTS.md`, `CLAUDE.md` and `.claude/skills/` exist? Is `CLAUDE.md` an
+  old full rule file (no `@AGENTS.md` import)?
 - Is `pyproject.toml` still using the placeholder name `songshgeo`?
 - Is the build still on poetry (`[tool.poetry]` present / `poetry-core` backend)?
 
@@ -27,14 +28,17 @@ Report what you find before changing anything:
 - If **both** locations have content: merge without overwriting — bring any
   unique content from `.cursor/cache/` into `memory-bank/`, then remove the stale
   copies. Never clobber existing memory-bank content.
-- Update `.cursor/rules/cursorrules.mdc` so it points at `memory-bank/` and notes
-  `CLAUDE.md` as the authoritative rules source.
+- Replace `.cursor/rules/cursorrules.mdc` with a short pointer to `AGENTS.md`
+  (Cursor reads `AGENTS.md` natively). Move any project-specific rule it holds
+  into `AGENTS.md` first.
 
 ## 3. Add missing scaffolding
 
 For each of these, create it only if absent (otherwise show a diff/summary and
 let the user decide):
-- `CLAUDE.md`
+- `AGENTS.md` — if only an old full `CLAUDE.md` exists, `git mv` it to
+  `AGENTS.md` (keeping its content) and then create the thin `CLAUDE.md` below.
+- `CLAUDE.md` — a thin file that imports `@AGENTS.md` and lists the skills.
 - `.claude/skills/{setup-project,upgrade-project,update-memory-bank,quality-check,commit}/SKILL.md`
 - `.claude/settings.json`
 - `.claude/recommended-skills.md`
@@ -62,5 +66,5 @@ suggest running the `setup-project` skill instead.
 ## 7. Report
 
 Print a concise migration report: **done**, **skipped (already present)**, and
-**needs manual review**. End by reminding the user to read `CLAUDE.md` and the
+**needs manual review**. End by reminding the user to read `AGENTS.md` and the
 memory bank.

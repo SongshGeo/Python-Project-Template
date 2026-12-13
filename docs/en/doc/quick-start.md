@@ -82,8 +82,9 @@ Already have an older project generated from this template? Run the
 `upgrade-project` skill to migrate it to the new uv-only + Claude Code workflow.
 
 !!! tip "Collaboration context hub"
-    The root `CLAUDE.md` (authoritative coding standards and skill index) and the
-    top-level `memory-bank/` are the shared context hub for working with Claude Code.
+    The root `AGENTS.md` (coding standards, shared by all agents), `CLAUDE.md`
+    (imports it and indexes the Claude skills) and the top-level `memory-bank/`
+    are the shared context hub for working with AI agents.
 
 ## Step 4: Install dependencies
 

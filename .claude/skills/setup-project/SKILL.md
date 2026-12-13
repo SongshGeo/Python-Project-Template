@@ -87,5 +87,5 @@ immediate next steps. Keep `tech-stack.md` (already populated) accurate.
 make test
 ```
 
-Summarize what was configured and point the user at `CLAUDE.md` and the
+Summarize what was configured and point the user at `AGENTS.md` / `CLAUDE.md` and the
 memory-bank workflow for ongoing collaboration.
