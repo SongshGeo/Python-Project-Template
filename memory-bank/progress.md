@@ -12,17 +12,31 @@ Usage:
 
 ## Done
 
-- Migrated the template to a Claude Code workflow: added `CLAUDE.md`, `.claude/`
-  (skills + settings + recommended-skills), and moved the memory bank from
-  `.cursor/cache/` to top-level `memory-bank/` (shared with Cursor).
-- Dropped poetry: `pyproject.toml` uses hatchling + uv only; makefile and docs
-  are uv-only.
-- `configure_project.py` gained a non-interactive `--name/--description` mode.
-- Added `scripts/__init__.py` to fix a mypy duplicate-module error.
+- Claude Code workflow: `.claude/` (skills + settings + recommended-skills) and
+  a top-level `memory-bank/` shared by all agents. Agent rules live in
+  `AGENTS.md`; `CLAUDE.md` imports it, `.cursor/rules` only points to it.
+- uv-only: hatchling build, PEP 735 `[dependency-groups]` (`dev`, `docs`),
+  committed `uv.lock`, no runtime deps. tox runs through tox-uv.
+- src layout: code in `src/songshgeo/`; `configure_project.py` renames it to the
+  project's import name, resets the version to 0.1.0 and ships compiled zh/en
+  gettext catalogs.
+- Lint is Ruff only (plus nbstripout, interrogate, mypy) via pre-commit.
+- Docs split in two: `template-site/` is a build-free bilingual tour of the
+  template (transit-map design, content in `template-site/assets/content.js`),
+  published only in the template repo by `template-site.yml`; `docs/` is the
+  project's own Zensical skeleton. Setup deletes all template-only paths
+  (`TEMPLATE_ONLY_PATHS` in `configure_project.py`) and rewrites both READMEs.
+- CI: `ci.yml` (pre-commit + pytest 3.11–3.14), `docs.yml` (Zensical → Pages,
+  skipped in the template repo),
+  `release-please.yml` (action v5, manifest mode; PyPI publish opt-in via the
+  `PUBLISH_TO_PYPI` repo variable).
 
 ## Open / next
 
-- Quality gate has two pre-existing reds: nbstripout normalizes
-  `playground.ipynb`; interrogate counts empty `__init__.py` / `conftest.py` /
-  `helper.py` and drops below the 80% gate.
-- `src/core` and `src/api` are still empty scaffolds.
+- Remote has an orphan `v2.0.0` tag (2024, on no branch, no GitHub release).
+  Delete it before any breaking-change release, or release-please's v2.0.0 tag
+  will collide.
+- Consider ty (Astral) to replace mypy once it is stable for the project.
+- When a station/file changes, update `template-site/assets/content.js` too —
+  the tour describes paths and commands literally.
+- `src/songshgeo/core` and `api` are still empty scaffolds.

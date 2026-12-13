@@ -1,6 +1,6 @@
 ---
 name: quality-check
-description: Run the project's full quality gate — pytest, pre-commit (black/ruff/isort/flake8/mypy), interrogate docstring coverage, and optionally the tox matrix — then summarize failures with fixes. Use before committing, before opening a PR, or when the user asks to check code quality.
+description: Run the project's full quality gate — pytest, pre-commit (ruff lint + format, mypy), interrogate docstring coverage, and optionally the tox matrix — then summarize failures with fixes. Use before committing, before opening a PR, or when the user asks to check code quality.
 ---
 
 # quality-check
@@ -13,7 +13,7 @@ Run the repository's quality gate and report results clearly. uv is required.
    ```bash
    make test          # == uv run pytest
    ```
-2. **Pre-commit hooks** (black, ruff, isort, flake8, mypy, interrogate,
+2. **Pre-commit hooks** (ruff check + format, mypy, interrogate,
    nbstripout, file fixers):
    ```bash
    uv run pre-commit run --all-files
@@ -24,7 +24,7 @@ Run the repository's quality gate and report results clearly. uv is required.
    ```
 4. **Optional — multi-version matrix** (only if asked; it is slow):
    ```bash
-   make tox           # Python 3.10–3.13
+   make tox           # Python 3.11–3.14
    ```
 
 ## Reporting

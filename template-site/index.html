@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python Project Template — every part, on one map</title>
+  <meta name="description" content="A bilingual, interactive tour of the Python Project Template: setup, development, quality, release, docs and the AI-agent workflow, drawn as a transit map.">
+  <meta name="theme-color" content="#F4F6F5">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Overpass+Mono:wght@500;600&family=Overpass:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/content.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#map" data-i18n="skip">Skip to the map</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Python Project Template">
+      <span class="roundel" aria-hidden="true"><span>Py</span></span>
+      <span class="brand-name">Python Project Template</span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#map" data-i18n="navMap">Map</a>
+      <a href="#lines" data-i18n="navLines">Lines</a>
+      <a href="#loop" data-i18n="navLoop">Agent loop</a>
+      <a href="#atlas" data-i18n="navAtlas">Atlas</a>
+      <a href="#start" data-i18n="navStart">Start</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / 语言">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="heroEyebrow">Python Project Template</p>
+        <h1 id="hero-title" data-i18n="heroTitle">Every part of a Python project, on one map.</h1>
+        <p class="lead" data-i18n="heroLead"></p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" data-href="generate" href="https://github.com/SongshGeo/Python-Project-Template/generate" data-i18n="useTemplate">Use this template</a>
+          <a class="btn" href="#lines" data-i18n="readLines">Ride the lines</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" class="map-section" aria-label="Transit map of the repository">
+      <div class="legend" role="group" aria-labelledby="legend-label">
+        <span id="legend-label" class="legend-label" data-i18n="legendHint">Show one line</span>
+        <div class="legend-chips" id="legend"></div>
+      </div>
+      <div class="map-stage">
+        <div class="map-scroll">
+          <svg id="metro" class="metro" role="group" aria-label="Repository transit map"></svg>
+        </div>
+        <aside class="card" id="card" aria-live="polite"></aside>
+      </div>
+      <noscript><p class="noscript">This tour needs JavaScript. The <a href="https://github.com/SongshGeo/Python-Project-Template#readme">README</a> covers the same ground. · 这份导览需要 JavaScript，README 里有同样的内容。</p></noscript>
+    </section>
+
+    <section id="lines" class="section" aria-labelledby="lines-title">
+      <header class="section-head">
+        <h2 id="lines-title" data-i18n="linesTitle">The lines, stop by stop</h2>
+        <p data-i18n="linesLead"></p>
+      </header>
+      <div id="strips" class="strips"></div>
+    </section>
+
+    <section id="loop" class="section section-loop" aria-labelledby="loop-title">
+      <header class="section-head">
+        <h2 id="loop-title" data-i18n="loopTitle">How the work is managed</h2>
+        <p data-i18n="loopLead"></p>
+      </header>
+      <div class="loop-grid">
+        <div id="layers" class="layers"></div>
+        <figure class="cycle">
+          <figcaption data-i18n="loopCycleTitle">One task, one lap</figcaption>
+          <svg id="cycle" class="cycle-svg" viewBox="0 0 360 360" role="img"></svg>
+          <ol id="cycle-list" class="cycle-list"></ol>
+        </figure>
+      </div>
+    </section>
+
+    <section id="atlas" class="section" aria-labelledby="atlas-title">
+      <header class="section-head">
+        <h2 id="atlas-title" data-i18n="atlasTitle">Repository atlas</h2>
+        <p data-i18n="atlasLead"></p>
+      </header>
+      <div class="atlas-filters" id="atlas-filters" role="group" aria-label="Filter"></div>
+      <div id="atlas-list" class="atlas"></div>
+    </section>
+
+    <section class="section" aria-labelledby="commands-title">
+      <header class="section-head">
+        <h2 id="commands-title" data-i18n="commandsTitle">Commands you will type</h2>
+      </header>
+      <dl id="commands" class="commands"></dl>
+    </section>
+
+    <section id="start" class="section section-start" aria-labelledby="start-title">
+      <header class="section-head">
+        <h2 id="start-title" data-i18n="startTitle">Board here</h2>
+        <p data-i18n="startLead"></p>
+      </header>
+      <ol id="start-steps" class="start-steps"></ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footerSite"></p>
+    <p class="footer-meta">
+      <a href="https://github.com/SongshGeo/Python-Project-Template">GitHub</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/SongshGeo/Python-Project-Template/blob/master/LICENSE" data-i18n="footerLicense">MIT License</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/SongshGeo">SongshGeo</a>
+    </p>
+  </footer>
+</body>
+</html>

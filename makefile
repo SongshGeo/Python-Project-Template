@@ -1,7 +1,7 @@
 # Detect required commands
 GIT := $(shell command -v git 2> /dev/null)
 UV := $(shell command -v uv 2> /dev/null)
-# Control optional dependency groups (1 to enable, 0 to skip)
+# Control dependency groups (1 to enable, 0 to skip)
 DEV ?= 1
 DOCS ?= 0
 
@@ -26,7 +26,7 @@ ifeq ($(LANG_CODE),zh)
   MSG_INSTALL_DEPS = 安装依赖...
   MSG_INIT_PROJECT = 初始化项目...
   MSG_RUN_TESTS = 运行测试...
-  MSG_TOX_ALL = 运行 tox 测试所有 Python 版本（3.10-3.13）...
+  MSG_TOX_ALL = 运行 tox 测试所有 Python 版本（3.11-3.14）...
   MSG_TOX_LIST = 查看可用环境...
   MSG_TOX_E = 运行特定版本的测试（用法: make tox-e pyversion=py311）...
   MSG_TOX_E_MISSING = 错误: 请指定版本，例如: make tox-e pyversion=py311
@@ -37,7 +37,7 @@ else
   MSG_INSTALL_DEPS = Installing dependencies...
   MSG_INIT_PROJECT = Initializing project...
   MSG_RUN_TESTS = Running tests...
-  MSG_TOX_ALL = Running tox for Python 3.10-3.13...
+  MSG_TOX_ALL = Running tox for Python 3.11-3.14...
   MSG_TOX_LIST = Listing available environments...
   MSG_TOX_E = Running tests for specified version (usage: make tox-e pyversion=py311)...
   MSG_TOX_E_MISSING = Error: please specify a version, e.g., make tox-e pyversion=py311
@@ -56,8 +56,8 @@ check-package-manager:
 setup: check-package-manager
 	@echo "$(MSG_INSTALL_DEPS)"
 	@env -u VIRTUAL_ENV uv sync --no-install-project \
-		$(if $(DEV),--extra dev,) \
-		$(if $(DOCS),--extra docs,)
+		$(if $(filter 1,$(DEV)),,--no-dev) \
+		$(if $(filter 1,$(DOCS)),--group docs,)
 	@echo "$(MSG_INIT_PROJECT)"
 	@make configure-project
 
@@ -72,10 +72,10 @@ configure-project: check-package-manager
 	@env -u VIRTUAL_ENV uv run python scripts/configure_project.py
 
 docs:
-	@env -u VIRTUAL_ENV uv run mkdocs serve
+	@env -u VIRTUAL_ENV uv run --group docs zensical serve
 
 docs-build:
-	@env -u VIRTUAL_ENV uv run mkdocs build
+	@env -u VIRTUAL_ENV uv run --group docs zensical build --clean --strict
 
 tox:
 	@echo "$(MSG_TOX_ALL)"

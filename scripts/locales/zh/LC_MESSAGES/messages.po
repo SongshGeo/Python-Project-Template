@@ -35,5 +35,20 @@ msgstr "项目名称:"
 msgid "Project description:"
 msgstr "项目描述:"
 
-msgid "\\n✨ Project configuration completed!"
-msgstr "\\n✨ 项目配置已完成!"
+msgid "\n✨ Project configuration completed!"
+msgstr "\n✨ 项目配置已完成!"
+
+msgid "✓ Reset version to {version} in {path}"
+msgstr "✓ 已将 {path} 中的版本重置为 {version}"
+
+msgid "! Warning: {path} already exists, not renaming"
+msgstr "! 警告: {path} 已存在，跳过重命名"
+
+msgid "✓ Renamed {old} to {new}"
+msgstr "✓ 已将 {old} 重命名为 {new}"
+
+msgid "✓ Removed {path}"
+msgstr "✓ 已删除 {path}"
+
+msgid "! Check the copyright holder in LICENSE"
+msgstr "! 请核对 LICENSE 中的版权所有者"

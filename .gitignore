@@ -51,9 +51,10 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 
-# Translations
+# Translations (compiled catalogs for the setup script are committed)
 *.mo
 *.pot
+!scripts/locales/**/*.mo
 
 # Django stuff:
 *.log
@@ -117,7 +118,7 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
+# Docs build output (Zensical)
 /site
 
 # mypy
@@ -128,7 +129,9 @@ dmypy.json
 # Pyre type checker
 .pyre/
 .idea/
-*.lock
+
+# Lockfiles: commit uv.lock for reproducible installs; ignore other managers'
+poetry.lock
 
 # Temporary files
 tmp
