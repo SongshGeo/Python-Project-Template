@@ -46,3 +46,9 @@ msgstr "! Warning: {path} already exists, not renaming"
 
 msgid "✓ Renamed {old} to {new}"
 msgstr "✓ Renamed {old} to {new}"
+
+msgid "✓ Removed {path}"
+msgstr "✓ Removed {path}"
+
+msgid "! Check the copyright holder in LICENSE"
+msgstr "! Check the copyright holder in LICENSE"

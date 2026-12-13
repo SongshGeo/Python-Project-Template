@@ -23,6 +23,7 @@ import gettext
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 
 import questionary
@@ -32,6 +33,13 @@ DEFAULT_LANG = "en"
 SUPPORTED_LANGS = {"en", "zh"}
 INITIAL_VERSION = "0.1.0"
 TEMPLATE_PACKAGE = "songshgeo"
+# Files that describe or promote the template itself. A new project must not
+# inherit them, so setup deletes them.
+TEMPLATE_ONLY_PATHS = (
+    "template-site",
+    ".github/workflows/template-site.yml",
+    ".github/FUNDING.yml",
+)
 RELEASE_MANIFEST = ".release-please-manifest.json"
 
 
@@ -62,6 +70,16 @@ README_TEMPLATE = """
 # {title}
 
 {description}
+
+English | [中文](README.zh.md)
+"""
+
+README_ZH_TEMPLATE = """
+# {title}
+
+{description}
+
+[English](README.md) | 中文
 """
 
 
@@ -70,8 +88,9 @@ def configure_files(project_name: str, project_description: str) -> None:
     Configure project information in configuration files.
 
     This function updates the project name and description in the
-    ``[project]`` section of pyproject.toml. release-please reads the package
-    name from there, so no workflow file needs patching.
+    ``[project]`` section of pyproject.toml and in zensical.toml (the docs
+    site). release-please reads the package name from pyproject.toml, so no
+    workflow file needs patching.
 
     Args:
         project_name: The name of the project to set
@@ -85,6 +104,13 @@ def configure_files(project_name: str, project_description: str) -> None:
         "pyproject.toml": [
             ('name = "songshgeo"', 'name = "' + project_name + '"'),
             ('description = "Template"', 'description = "' + project_description + '"'),
+        ],
+        "zensical.toml": [
+            ('site_name = "songshgeo"', 'site_name = "' + project_name + '"'),
+            (
+                'site_description = "Template"',
+                'site_description = "' + project_description + '"',
+            ),
         ],
     }
 
@@ -104,8 +130,9 @@ def setup_description_files(title: str, description: str) -> None:
     """
     Setup project description files.
 
-    This function clears the CHANGELOG.md file and creates a new
-    README.md with the provided title and description.
+    This function clears the CHANGELOG.md file and replaces README.md and
+    README.zh.md with short stubs carrying the provided title and description,
+    so none of the template's own introduction is inherited.
 
     Args:
         title: The project title
@@ -118,6 +145,10 @@ def setup_description_files(title: str, description: str) -> None:
     Path("CHANGELOG.md").write_text("", encoding="utf-8")
     Path("README.md").write_text(
         README_TEMPLATE.format(title=title, description=description),
+        encoding="utf-8",
+    )
+    Path("README.zh.md").write_text(
+        README_ZH_TEMPLATE.format(title=title, description=description),
         encoding="utf-8",
     )
 
@@ -163,6 +194,29 @@ def rename_package(project_name: str) -> None:
         return
     source.rename(target)
     print(_("✓ Renamed {old} to {new}").format(old=source, new=target))
+
+
+def remove_template_files() -> None:
+    """
+    Delete the files that only make sense in the template repository.
+
+    These are the showcase site (``template-site/``), the workflow that
+    publishes it, and the template author's ``FUNDING.yml``. Paths that are
+    already gone are skipped, so running setup twice is safe.
+
+    Example:
+        >>> remove_template_files()
+        ✓ Removed template-site
+    """
+    for name in TEMPLATE_ONLY_PATHS:
+        path = Path(name)
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
+        else:
+            continue
+        print(_("✓ Removed {path}").format(path=name))
 
 
 def reset_version(version: str = INITIAL_VERSION) -> None:
@@ -245,6 +299,7 @@ def main(argv: "list[str] | None" = None) -> None:
         4. Clear CHANGELOG.md
         5. Reset the version to ``INITIAL_VERSION``
         6. Rename ``src/songshgeo`` to ``src/<import name>``
+        7. Delete the template-only files (showcase site, FUNDING.yml)
 
     Example:
         $ python scripts/configure_project.py --name my-project \\
@@ -279,6 +334,8 @@ def main(argv: "list[str] | None" = None) -> None:
     setup_description_files(project_name, project_description)
     reset_version()
     rename_package(project_name)
+    remove_template_files()
+    print(_("! Check the copyright holder in LICENSE"))
     print(_("\n✨ Project configuration completed!"))
 
 
