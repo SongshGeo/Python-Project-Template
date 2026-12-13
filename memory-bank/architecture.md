@@ -13,7 +13,9 @@ Usage:
 
 High-level layout (each path is the source-of-truth):
 
-- `src/` — application code: `src/core/` (core logic) and `src/api/` (API layer).
+- `src/<package>/` — application code (src layout; the template ships `src/songshgeo/`,
+  renamed to the project's import name by `scripts/configure_project.py`):
+  `core/` (core logic) and `api/` (API layer). Hatchling auto-discovers it.
   Both are placeholders to be filled per project.
 - `tests/` — pytest suite (`test_*.py`), plus `conftest.py` and `helper.py`.
 - `config/` — Hydra config: `config.yaml` composes a platform data-source group

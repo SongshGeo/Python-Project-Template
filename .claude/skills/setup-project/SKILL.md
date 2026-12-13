@@ -26,8 +26,9 @@ uv run python scripts/configure_project.py --name "<name>" --description "<descr
 ```
 
 This updates `[project]` in `pyproject.toml`, rewrites `README.md`, clears
-`CHANGELOG.md`, and resets the version to `0.1.0` in `pyproject.toml` and
-`.release-please-manifest.json`. release-please takes the package name from
+`CHANGELOG.md`, resets the version to `0.1.0` in `pyproject.toml` and
+`.release-please-manifest.json`, and renames `src/songshgeo/` to
+`src/<import_name>/` (e.g. `my-project` → `src/my_project/`). release-please takes the package name from
 `pyproject.toml`.
 
 ## 3. Install dependencies

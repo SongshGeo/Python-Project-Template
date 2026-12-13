@@ -32,6 +32,7 @@ LOCALE_DIR = Path(__file__).parent / "locales"
 DEFAULT_LANG = "en"
 SUPPORTED_LANGS = {"en", "zh"}
 INITIAL_VERSION = "0.1.0"
+TEMPLATE_PACKAGE = "songshgeo"
 RELEASE_MANIFEST = ".release-please-manifest.json"
 
 
@@ -122,6 +123,49 @@ def setup_description_files(title: str, description: str) -> None:
     )
 
 
+def import_name(project_name: str) -> str:
+    """
+    Convert a distribution name into the package's import name.
+
+    Runs of ``-``, ``_`` and ``.`` collapse to one underscore and the result is
+    lower-cased, which is the directory name hatchling looks for under ``src/``.
+
+    Args:
+        project_name: The distribution name, e.g. ``"my-project"``.
+
+    Returns:
+        The import name, e.g. ``"my_project"``.
+    """
+    return re.sub(r"[-_.]+", "_", project_name).lower()
+
+
+def rename_package(project_name: str) -> None:
+    """
+    Rename the template package ``src/songshgeo`` to ``src/<import name>``.
+
+    Nothing happens when the names already match, when the template package is
+    missing, or when the target directory already exists (it is never
+    overwritten).
+
+    Args:
+        project_name: The distribution name of the new project.
+
+    Example:
+        >>> rename_package("my-project")
+        ✓ Renamed src/songshgeo to src/my_project
+    """
+    target_name = import_name(project_name)
+    source = Path("src") / TEMPLATE_PACKAGE
+    target = Path("src") / target_name
+    if target_name == TEMPLATE_PACKAGE or not source.is_dir():
+        return
+    if target.exists():
+        print(_("! Warning: {path} already exists, not renaming").format(path=target))
+        return
+    source.rename(target)
+    print(_("✓ Renamed {old} to {new}").format(old=source, new=target))
+
+
 def reset_version(version: str = INITIAL_VERSION) -> None:
     """
     Reset the project version for a freshly created project.
@@ -201,6 +245,7 @@ def main(argv: "list[str] | None" = None) -> None:
         3. Create/update README.md
         4. Clear CHANGELOG.md
         5. Reset the version to ``INITIAL_VERSION``
+        6. Rename ``src/songshgeo`` to ``src/<import name>``
 
     Example:
         $ python scripts/configure_project.py --name my-project \\
@@ -234,6 +279,7 @@ def main(argv: "list[str] | None" = None) -> None:
     configure_files(project_name, project_description)
     setup_description_files(project_name, project_description)
     reset_version()
+    rename_package(project_name)
     print(_("\n✨ Project configuration completed!"))
 
 

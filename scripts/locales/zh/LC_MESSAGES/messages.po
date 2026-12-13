@@ -40,3 +40,9 @@ msgstr "\n✨ 项目配置已完成!"
 
 msgid "✓ Reset version to {version} in {path}"
 msgstr "✓ 已将 {path} 中的版本重置为 {version}"
+
+msgid "! Warning: {path} already exists, not renaming"
+msgstr "! 警告: {path} 已存在，跳过重命名"
+
+msgid "✓ Renamed {old} to {new}"
+msgstr "✓ 已将 {old} 重命名为 {new}"

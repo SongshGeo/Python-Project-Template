@@ -40,3 +40,9 @@ msgstr "\n✨ Project configuration completed!"
 
 msgid "✓ Reset version to {version} in {path}"
 msgstr "✓ Reset version to {version} in {path}"
+
+msgid "! Warning: {path} already exists, not renaming"
+msgstr "! Warning: {path} already exists, not renaming"
+
+msgid "✓ Renamed {old} to {new}"
+msgstr "✓ Renamed {old} to {new}"

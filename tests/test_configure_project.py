@@ -18,7 +18,9 @@ from scripts.configure_project import (
     INITIAL_VERSION,
     configure_files,
     get_translator,
+    import_name,
     main,
+    rename_package,
     reset_version,
     setup_description_files,
 )
@@ -136,16 +138,83 @@ class TestResetVersion:
         assert list(tmp_path.iterdir()) == []
 
 
+class TestImportName:
+    """Test import_name function."""
+
+    @pytest.mark.parametrize(
+        ("project_name", "expected"),
+        [
+            ("my-project", "my_project"),
+            ("My.Cool--Project", "my_cool_project"),
+            ("already_ok", "already_ok"),
+        ],
+    )
+    def test_normalizes_distribution_name(
+        self, project_name: str, expected: str
+    ) -> None:
+        """Distribution names map to the import name hatchling looks for."""
+        assert import_name(project_name) == expected
+
+
+class TestRenamePackage:
+    """Test rename_package function."""
+
+    def test_moves_template_package(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """src/songshgeo becomes src/<import name>, keeping its contents."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "src" / "songshgeo" / "core").mkdir(parents=True)
+        (tmp_path / "src" / "songshgeo" / "__init__.py").write_text("")
+
+        rename_package("my-project")
+
+        assert not (tmp_path / "src" / "songshgeo").exists()
+        assert (tmp_path / "src" / "my_project" / "__init__.py").is_file()
+        assert (tmp_path / "src" / "my_project" / "core").is_dir()
+
+    def test_same_name_is_a_no_op(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """Keeping the template name leaves the package where it is."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "src" / "songshgeo").mkdir(parents=True)
+
+        rename_package("songshgeo")
+
+        assert (tmp_path / "src" / "songshgeo").is_dir()
+
+    def test_existing_target_is_not_overwritten(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """An existing src/<import name> is left untouched."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "src" / "songshgeo").mkdir(parents=True)
+        (tmp_path / "src" / "my_project").mkdir()
+
+        rename_package("my-project")
+
+        assert (tmp_path / "src" / "songshgeo").is_dir()
+        assert (tmp_path / "src" / "my_project").is_dir()
+
+
 class TestMain:
     """Test main function."""
 
+    @patch("scripts.configure_project.rename_package")
     @patch("scripts.configure_project.reset_version")
     @patch("scripts.configure_project.setup_description_files")
     @patch("scripts.configure_project.configure_files")
     @patch("scripts.configure_project.questionary")
     @patch("scripts.configure_project.print")
     def test_main_function_calls(
-        self, mock_print, mock_questionary, mock_configure, mock_setup, mock_reset
+        self,
+        mock_print,
+        mock_questionary,
+        mock_configure,
+        mock_setup,
+        mock_reset,
+        mock_rename,
     ):
         """Test that main function calls all required functions."""
         # Setup
@@ -158,14 +227,22 @@ class TestMain:
         mock_configure.assert_called_once()
         mock_setup.assert_called_once()
         mock_reset.assert_called_once()
+        mock_rename.assert_called_once_with("test-project")
 
+    @patch("scripts.configure_project.rename_package")
     @patch("scripts.configure_project.reset_version")
     @patch("scripts.configure_project.setup_description_files")
     @patch("scripts.configure_project.configure_files")
     @patch("scripts.configure_project.questionary")
     @patch("scripts.configure_project.print")
     def test_main_non_interactive(
-        self, mock_print, mock_questionary, mock_configure, mock_setup, mock_reset
+        self,
+        mock_print,
+        mock_questionary,
+        mock_configure,
+        mock_setup,
+        mock_reset,
+        mock_rename,
     ):
         """Test that --name/--description skip the interactive prompts."""
         # Run - both args supplied -> non-interactive
@@ -174,6 +251,7 @@ class TestMain:
         # Assert - workers called with the passed values, no prompt shown
         mock_configure.assert_called_once_with("my-project", "A demo")
         mock_setup.assert_called_once_with("my-project", "A demo")
+        mock_rename.assert_called_once_with("my-project")
         mock_questionary.text.assert_not_called()
 
 
