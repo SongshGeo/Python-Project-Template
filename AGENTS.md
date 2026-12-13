@@ -75,7 +75,7 @@ make report             # uv run allure serve tmp/allure_results
 make configure-project  # re-run the config wizard
 make docs               # preview docs/ with Zensical (live reload)
 make docs-build         # build docs/ into site/ (strict)
-make tox                # tox across Python 3.10–3.13
+make tox                # tox across Python 3.11–3.14
 make tox-e pyversion=py311
 ```
 

@@ -259,8 +259,8 @@ window.SITE = {
     tox: {
       x: 11.5, y: 3, lab: "s", path: "tox.ini",
       what: {
-        en: "Runs the tests on Python 3.10 to 3.13 through tox-uv, with the versions pinned in uv.lock.",
-        zh: "通过 tox-uv 在 Python 3.10 到 3.13 上跑测试，依赖版本取自 uv.lock。",
+        en: "Runs the tests on Python 3.11 to 3.14 through tox-uv, with the versions pinned in uv.lock.",
+        zh: "通过 tox-uv 在 Python 3.11 到 3.14 上跑测试，依赖版本取自 uv.lock。",
       },
       cmd: ["make tox", "uv run tox -e py312"],
       fate: "kept",
@@ -278,8 +278,8 @@ window.SITE = {
       x: 16, y: 3, lab: "s", terminus: true,
       name: { en: "Pull request checks", zh: "PR 检查" },
       what: {
-        en: "Every push and pull request runs pre-commit and pytest on Python 3.10 to 3.13. Turn on branch protection to require them before merging.",
-        zh: "每次推送和 pull request 都会运行 pre-commit，并在 Python 3.10 到 3.13 上跑 pytest。开启分支保护后，可要求检查通过才能合并。",
+        en: "Every push and pull request runs pre-commit and pytest on Python 3.11 to 3.14. Turn on branch protection to require them before merging.",
+        zh: "每次推送和 pull request 都会运行 pre-commit，并在 Python 3.11 到 3.14 上跑 pytest。开启分支保护后，可要求检查通过才能合并。",
       },
       cmd: "gh pr checks",
       fate: null,
@@ -492,12 +492,12 @@ window.SITE = {
       { path: "pyproject.toml", lines: ["setup", "quality", "release"], fate: "renamed", en: "Name, description and version are set for you; dependencies and tool settings stay.", zh: "名称、描述和版本会替你改好；依赖与工具设置保持不变。" },
       { path: "uv.lock", lines: ["setup"], fate: "kept", en: "Locked dependency versions; uv refreshes it on the next sync.", zh: "锁定的依赖版本；下次 uv sync 时自动刷新。" },
       { path: "makefile", lines: ["setup", "dev"], fate: "kept", en: "setup, test, tox, docs, docs-build, report, configure-project.", zh: "setup、test、tox、docs、docs-build、report、configure-project。" },
-      { path: "tox.ini", lines: ["quality"], fate: "kept", en: "Python 3.10–3.13 matrix through tox-uv.", zh: "通过 tox-uv 跑 Python 3.10–3.13 矩阵。" },
+      { path: "tox.ini", lines: ["quality"], fate: "kept", en: "Python 3.11–3.14 matrix through tox-uv.", zh: "通过 tox-uv 跑 Python 3.11–3.14 矩阵。" },
       { path: ".pre-commit-config.yaml", lines: ["setup", "quality"], fate: "kept", en: "Ruff, nbstripout, file checks, interrogate, mypy.", zh: "Ruff、nbstripout、文件检查、interrogate、mypy。" },
       { path: ".gitignore", lines: [], fate: "kept", en: "Python, tooling and editor leftovers; tmp/ is ignored.", zh: "忽略 Python、工具和编辑器的临时文件；tmp/ 不入库。" },
     ]},
     { group: { en: "Automation", zh: "自动化" }, entries: [
-      { path: ".github/workflows/ci.yml", lines: ["quality"], fate: "kept", en: "pre-commit and pytest on 3.10–3.13 for pushes and pull requests.", zh: "推送和 PR 时运行 pre-commit 与 3.10–3.13 的 pytest。" },
+      { path: ".github/workflows/ci.yml", lines: ["quality"], fate: "kept", en: "pre-commit and pytest on 3.11–3.14 for pushes and pull requests.", zh: "推送和 PR 时运行 pre-commit 与 3.11–3.14 的 pytest。" },
       { path: ".github/workflows/release-please.yml", lines: ["release"], fate: "kept", en: "Release pull requests, tags, optional PyPI publishing.", zh: "发版 PR、打 tag、可选的 PyPI 发布。" },
       { path: ".github/workflows/docs.yml", lines: ["docs"], fate: "kept", en: "Builds docs/ with Zensical and deploys to GitHub Pages.", zh: "用 Zensical 构建 docs/ 并部署到 GitHub Pages。" },
       { path: "release-please-config.json", lines: ["release"], fate: "kept", en: "Release type and tag format.", zh: "发布类型与 tag 格式。" },
@@ -530,7 +530,7 @@ window.SITE = {
   commands: [
     { cmd: "make setup", en: "Install dependencies, then run the setup wizard", zh: "安装依赖并运行初始化向导" },
     { cmd: "make test", en: "Run pytest", zh: "运行 pytest" },
-    { cmd: "make tox", en: "Test on Python 3.10–3.13", zh: "在 Python 3.10–3.13 上测试" },
+    { cmd: "make tox", en: "Test on Python 3.11–3.14", zh: "在 Python 3.11–3.14 上测试" },
     { cmd: "make docs", en: "Preview the docs with live reload", zh: "本地预览文档，保存即刷新" },
     { cmd: "uv add <pkg>", en: "Add a runtime dependency", zh: "添加运行时依赖" },
     { cmd: "uv add --dev <pkg>", en: "Add a development tool", zh: "添加开发工具" },

@@ -7,7 +7,7 @@ authors = [
 ]
 license = {text = "MIT"}
 readme = "README.md"
-requires-python = ">=3.10,<3.14"
+requires-python = ">=3.11,<3.15"
 dependencies = []
 
 # Development-only dependencies (PEP 735). They are not published as extras.
@@ -38,10 +38,6 @@ docs = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-# Zensical needs Python >= 3.11; the package itself still supports 3.10.
-[tool.uv.dependency-groups]
-docs = { requires-python = ">=3.11" }
-
 # Hatchling finds the package at src/<import name> (src/songshgeo until
 # scripts/configure_project.py renames it), so no explicit packages list.
 
@@ -58,7 +54,7 @@ verbose = true
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 # E/W pycodestyle, F pyflakes, I isort, B bugbear, UP pyupgrade,

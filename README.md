@@ -128,8 +128,8 @@ skills.
 11. snakeviz profiling
 12. ruff for linting, import sorting and formatting
 13. mypy type checking
-14. tox (tox-uv) for Python 3.10-3.13 matrix
-15. GitHub Actions CI: pre-commit + tests on 3.10-3.13
+14. tox (tox-uv) for Python 3.11-3.14 matrix
+15. GitHub Actions CI: pre-commit + tests on 3.11-3.14
 16. release-please versioning (opt-in PyPI publishing)
 17. Interactive bilingual tour of the template (not inherited by your project)
 
@@ -144,7 +144,7 @@ make setup
 # Run tests
 make test
 
-# Matrix tests (Python 3.10-3.13)
+# Matrix tests (Python 3.11-3.14)
 make tox
 
 # Test report

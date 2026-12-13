@@ -126,8 +126,8 @@ skill 清单见 [`.claude/recommended-skills.md`](.claude/recommended-skills.md)
 11. 使用 `snakeviz` 进行性能分析
 12. 使用 `ruff` 进行代码检查、import 排序与格式化
 13. 使用 `mypy` 进行类型检查
-14. 使用 `tox`（tox-uv）进行多 Python 版本（3.10-3.13）兼容性测试
-15. 使用 GitHub Actions CI：pre-commit 检查 + 3.10-3.13 测试
+14. 使用 `tox`（tox-uv）进行多 Python 版本（3.11-3.14）兼容性测试
+15. 使用 GitHub Actions CI：pre-commit 检查 + 3.11-3.14 测试
 16. 使用 `release-please` 进行版本管理（PyPI 发布需显式开启）
 17. 附带中英双语的交互式模板导览（不会被你的项目继承）
 
@@ -142,7 +142,7 @@ make setup
 # 运行测试
 make test
 
-# 运行多版本测试（Python 3.10-3.13）
+# 运行多版本测试（Python 3.11-3.14）
 make tox
 
 # 生成测试报告
