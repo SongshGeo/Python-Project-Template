@@ -73,9 +73,9 @@ make test               # uv run pytest
 uv run pre-commit run --all-files  # ruff, mypy, interrogate, …
 make report             # uv run allure serve tmp/allure_results
 make configure-project  # re-run the config wizard
-make docs               # uv run mkdocs serve
-make docs-build         # build en (site/) + zh (site/zh/)
-make tox                # tox across Python 3.10–3.13
+make docs               # preview docs/ with Zensical (live reload)
+make docs-build         # build docs/ into site/ (strict)
+make tox                # tox across Python 3.11–3.14
 make tox-e pyversion=py311
 ```
 

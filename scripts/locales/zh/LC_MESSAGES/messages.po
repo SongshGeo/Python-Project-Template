@@ -46,3 +46,9 @@ msgstr "! 警告: {path} 已存在，跳过重命名"
 
 msgid "✓ Renamed {old} to {new}"
 msgstr "✓ 已将 {old} 重命名为 {new}"
+
+msgid "✓ Removed {path}"
+msgstr "✓ 已删除 {path}"
+
+msgid "! Check the copyright holder in LICENSE"
+msgstr "! 请核对 LICENSE 中的版权所有者"

@@ -24,7 +24,7 @@ Run the repository's quality gate and report results clearly. uv is required.
    ```
 4. **Optional — multi-version matrix** (only if asked; it is slow):
    ```bash
-   make tox           # Python 3.10–3.13
+   make tox           # Python 3.11–3.14
    ```
 
 ## Reporting

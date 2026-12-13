@@ -1,4 +1,0 @@
-# Default config so plain `mkdocs serve` / `mkdocs build` work.
-# The real settings live in mkdocs.en.yml (English, site root) and
-# mkdocs.zh.yml (Chinese, site/zh); CI builds both.
-INHERIT: mkdocs.en.yml

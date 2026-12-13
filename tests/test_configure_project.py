@@ -15,10 +15,12 @@ import pytest
 
 from scripts.configure_project import (
     INITIAL_VERSION,
+    TEMPLATE_ONLY_PATHS,
     configure_files,
     get_translator,
     import_name,
     main,
+    remove_template_files,
     rename_package,
     reset_version,
     setup_description_files,
@@ -88,14 +90,83 @@ class TestConfigureFiles:
 class TestSetupDescriptionFiles:
     """Test setup_description_files function."""
 
-    @patch("scripts.configure_project.Path.write_text")
-    def test_setup_description_files(self, mock_write_text):
-        """Test that setup_description_files creates files."""
-        # Run
+    def test_writes_both_readmes_and_clears_changelog(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """Both READMEs describe the new project; the changelog is emptied."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "CHANGELOG.md").write_text("old history", encoding="utf-8")
+        (tmp_path / "README.zh.md").write_text("模板介绍", encoding="utf-8")
+
         setup_description_files("Test Project", "Test Description")
 
-        # Assert
-        assert mock_write_text.call_count == 2
+        for readme in ("README.md", "README.zh.md"):
+            text = (tmp_path / readme).read_text(encoding="utf-8")
+            assert "# Test Project" in text
+            assert "Test Description" in text
+            assert "模板介绍" not in text
+        assert (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8") == ""
+
+
+class TestConfigureFilesOnDisk:
+    """Test configure_files against real files."""
+
+    def test_updates_pyproject_and_zensical(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """Name and description land in pyproject.toml and zensical.toml."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "pyproject.toml").write_text(
+            'name = "songshgeo"\ndescription = "Template"\n', encoding="utf-8"
+        )
+        (tmp_path / "zensical.toml").write_text(
+            'site_name = "songshgeo"\nsite_description = "Template"\n',
+            encoding="utf-8",
+        )
+
+        configure_files("my-project", "Does things")
+
+        assert (tmp_path / "pyproject.toml").read_text(encoding="utf-8") == (
+            'name = "my-project"\ndescription = "Does things"\n'
+        )
+        assert (tmp_path / "zensical.toml").read_text(encoding="utf-8") == (
+            'site_name = "my-project"\nsite_description = "Does things"\n'
+        )
+
+
+class TestRemoveTemplateFiles:
+    """Test remove_template_files function."""
+
+    def test_removes_template_only_paths(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """The showcase site, its workflow and FUNDING.yml are deleted."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "template-site" / "assets").mkdir(parents=True)
+        (tmp_path / "template-site" / "index.html").write_text("<!DOCTYPE html>")
+        workflows = tmp_path / ".github" / "workflows"
+        workflows.mkdir(parents=True)
+        (workflows / "template-site.yml").write_text("name: Template site")
+        (workflows / "ci.yml").write_text("name: CI")
+        (tmp_path / ".github" / "FUNDING.yml").write_text("github: [x]")
+
+        remove_template_files()
+
+        for path in TEMPLATE_ONLY_PATHS:
+            assert not (tmp_path / path).exists()
+        # Workflows that belong to every project stay.
+        assert (workflows / "ci.yml").is_file()
+
+    def test_missing_paths_are_skipped(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """Running it twice, or on an already-clean project, does not fail."""
+        monkeypatch.chdir(tmp_path)
+
+        remove_template_files()
+        remove_template_files()
+
+        assert list(tmp_path.iterdir()) == []
 
 
 class TestResetVersion:
@@ -200,6 +271,7 @@ class TestRenamePackage:
 class TestMain:
     """Test main function."""
 
+    @patch("scripts.configure_project.remove_template_files")
     @patch("scripts.configure_project.rename_package")
     @patch("scripts.configure_project.reset_version")
     @patch("scripts.configure_project.setup_description_files")
@@ -214,6 +286,7 @@ class TestMain:
         mock_setup,
         mock_reset,
         mock_rename,
+        mock_remove,
     ):
         """Test that main function calls all required functions."""
         # Setup
@@ -227,7 +300,9 @@ class TestMain:
         mock_setup.assert_called_once()
         mock_reset.assert_called_once()
         mock_rename.assert_called_once_with("test-project")
+        mock_remove.assert_called_once()
 
+    @patch("scripts.configure_project.remove_template_files")
     @patch("scripts.configure_project.rename_package")
     @patch("scripts.configure_project.reset_version")
     @patch("scripts.configure_project.setup_description_files")
@@ -242,6 +317,7 @@ class TestMain:
         mock_setup,
         mock_reset,
         mock_rename,
+        mock_remove,
     ):
         """Test that --name/--description skip the interactive prompts."""
         # Run - both args supplied -> non-interactive
@@ -251,6 +327,7 @@ class TestMain:
         mock_configure.assert_called_once_with("my-project", "A demo")
         mock_setup.assert_called_once_with("my-project", "A demo")
         mock_rename.assert_called_once_with("my-project")
+        mock_remove.assert_called_once()
         mock_questionary.text.assert_not_called()
 
 

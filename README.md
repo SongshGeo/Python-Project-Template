@@ -4,6 +4,9 @@
 
 A modern Python project template with batteries included: tooling, docs, tests, CI, and packaging.
 
+**Take the interactive tour:** <https://songshgeo.github.io/Python-Project-Template/>
+shows every part of the template on one transit map, in English and Chinese.
+
 ## Quick Start
 
 ### 1) Install uv
@@ -33,8 +36,11 @@ uv run python scripts/configure_project.py --name my-project --description "..."
 - Update `[project]` name/description in `pyproject.toml`
 - Rename the package `src/songshgeo/` → `src/<import_name>/` (`my-project` → `my_project`)
 - Reset the version to `0.1.0` (`pyproject.toml` + `.release-please-manifest.json`)
-- Create/update `README.md`
+- Set the docs site name in `zensical.toml`
+- Replace `README.md` and `README.zh.md` with your title and description
 - Clear `CHANGELOG.md`
+- Delete template-only files: the tour site (`template-site/`), its workflow
+  and `.github/FUNDING.yml`; then check the copyright holder in `LICENSE`
 
 **The script will ask for**
 - **Project name**: used in package/config
@@ -94,15 +100,15 @@ skills.
 │   └── helper.py           # test helpers
 ├── config/                 # Configuration
 │   └── config.yaml         # Main config
-├── data/                   # Data assets
-├── docs/                   # Documentation
-├── examples/               # Examples
+├── docs/                   # Your project's docs (skeleton, Zensical)
 ├── scripts/                # Utility scripts
 │   └── configure_project.py
 ├── pyproject.toml          # Project config (uv, PEP 621/735, ruff)
 ├── uv.lock                 # Locked dependencies (committed)
 ├── tox.ini                 # Multi-Python testing (tox-uv)
+├── zensical.toml           # Docs site config
 ├── AGENTS.md               # Rules for AI agents (CLAUDE.md imports it)
+├── template-site/          # The interactive tour (template only, removed on setup)
 ├── makefile                # Make shortcuts
 └── README.md               # This file
 ```
@@ -115,17 +121,17 @@ skills.
 4. allure reports
 5. nbstripout for notebooks (keep outputs)
 6. pre-commit for linting
-7. mkdocs for docs
+7. Zensical for docs (successor to Material for MkDocs)
 8. uv package manager
 9. interrogate doc coverage
 10. Jupyter for analysis
 11. snakeviz profiling
 12. ruff for linting, import sorting and formatting
 13. mypy type checking
-14. tox (tox-uv) for Python 3.10-3.13 matrix
-15. GitHub Actions CI: pre-commit + tests on 3.10-3.13
+14. tox (tox-uv) for Python 3.11-3.14 matrix
+15. GitHub Actions CI: pre-commit + tests on 3.11-3.14
 16. release-please versioning (opt-in PyPI publishing)
-17. mkdocs-material theme
+17. Interactive bilingual tour of the template (not inherited by your project)
 
 ## Common Commands
 
@@ -138,7 +144,7 @@ make setup
 # Run tests
 make test
 
-# Matrix tests (Python 3.10-3.13)
+# Matrix tests (Python 3.11-3.14)
 make tox
 
 # Test report
@@ -208,50 +214,31 @@ uv run tox -p        # parallel
 
 ## Documentation
 
-!!! info "Online docs"
-    Visit [Online Docs](https://songshgeo.github.io/Python-Project-Template/) for the full site.
+There are two kinds of documentation here, and only one follows you:
 
-### View docs locally
+- **The template tour** — <https://songshgeo.github.io/Python-Project-Template/>,
+  built from `template-site/` (plain HTML/CSS/JS, no build step) and published
+  by `template-site.yml` only in this repository. Setup deletes both.
+- **Your project's docs** — `docs/` plus `zensical.toml`, a short skeleton built
+  with [Zensical](https://zensical.org).
 
-```bash
-# Dev server with live reload
-make docs
-
-# Or run directly
-uv run --group docs mkdocs serve
-```
-
-Open `http://127.0.0.1:8000`.
-
-### Build docs
+### Your docs, locally
 
 ```bash
-make docs-build   # en -> site/, zh -> site/zh/
+make docs         # live-reload preview at http://localhost:8000
+make docs-build   # strict build into site/
 ```
 
-### Deploy docs to GitHub Pages
+### Your docs, on GitHub Pages
 
-Docs are deployed by GitHub Actions:
-
-1. Push docs changes to `master`
-2. Actions build both languages
-3. Pages deploy
-
-**URL:** `https://songshgeo.github.io/Python-Project-Template/`
+`docs.yml` builds and deploys `docs/` when docs change on `main`/`master`.
+Set **Settings → Pages → Source** to **GitHub Actions** once.
 
 ### Releases
 
 release-please opens a release PR from Conventional Commits on `master`;
 merging it tags the release. To also publish to PyPI, set the repository
 variable `PUBLISH_TO_PYPI=true` and the secret `PYPI_TOKEN`.
-
-### Doc sections
-
-- 📖 [Quick Start](docs/en/doc/quick-start.md) - step-by-step tutorial
-- 🔧 [Tooling](docs/en/doc/tools.md) - usage and best practices
-- ⚙️ [Configuration](docs/en/doc/configuration.md) - config walkthrough
-- 📝 [Development](docs/en/doc/development.md) - coding standards
-- 🚀 [Deployment](docs/en/doc/deployment.md) - release process
 
 ## FAQ
 
