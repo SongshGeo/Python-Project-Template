@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.0](https://github.com/SongshGeo/Python-Project-Template/compare/v1.6.0...v2.0.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* projects built from the template now require Python 3.11 or newer; Python 3.10 reached end of life in October 2026.
+
+### Features
+
+* drop support for Python 3.10 ([444d85d](https://github.com/SongshGeo/Python-Project-Template/commit/444d85d28d888c54c3a7cd2fd45f3699f9768d4c))
+* interactive template tour, Zensical docs, Python 3.11-3.14 ([b93ce28](https://github.com/SongshGeo/Python-Project-Template/commit/b93ce28a4a8d5f4ca71369e5944dd28b565aadb8))
+* **setup:** reset version to 0.1.0 when configuring a new project ([b8cb185](https://github.com/SongshGeo/Python-Project-Template/commit/b8cb185510f4ccdebc55beaab84cbfc4064ff8b4))
+* **setup:** strip template-only content when configuring a project ([f6a05b8](https://github.com/SongshGeo/Python-Project-Template/commit/f6a05b888c49a139e6bb8c7941c0592e145e7dcc))
+* **site:** add an interactive bilingual tour of the template ([0b80ec6](https://github.com/SongshGeo/Python-Project-Template/commit/0b80ec6a5fe6f69e713c00ec6f5e36d335c8201f))
+* support Python 3.11-3.14, drop end-of-life 3.10 ([7007156](https://github.com/SongshGeo/Python-Project-Template/commit/7007156c9c06e533e2f5809bed190d9f8ac464e3))
+
+
+### Bug Fixes
+
+* **ci:** make PyPI publishing opt-in via PUBLISH_TO_PYPI ([afabaac](https://github.com/SongshGeo/Python-Project-Template/commit/afabaac332348ff7be4fe8a18ed69b7d05d16eb0))
+* **ci:** move release-please to v5 manifest mode ([a5c78a1](https://github.com/SongshGeo/Python-Project-Template/commit/a5c78a1e930ddc340f758d74e0c804dc1dc077b1))
+* **docs:** make the Pages deploy actually run and point at the right repo ([5aa7d9b](https://github.com/SongshGeo/Python-Project-Template/commit/5aa7d9b04a3209f6a2f9b2ee2ae7c4e44717558f))
+* **release:** keep uv.lock in step with the release PR ([33d8be8](https://github.com/SongshGeo/Python-Project-Template/commit/33d8be8a85237c20bb974d827548bb87064ed905))
+* **release:** mark 3.10 removal as breaking, keep uv.lock in sync ([9cd1a02](https://github.com/SongshGeo/Python-Project-Template/commit/9cd1a026b7bc9872db65c5f35ad1436fa249119d))
+* **setup:** ship compiled translations so zh prompts actually load ([b258e78](https://github.com/SongshGeo/Python-Project-Template/commit/b258e7863197dbf0570b829833b44aeb82810b24))
+* **test:** run the tox matrix through tox-uv ([5410ddb](https://github.com/SongshGeo/Python-Project-Template/commit/5410ddb36ffa963a4560b9849070dc482fed196b))
+
+
+### Documentation
+
+* **agents:** make AGENTS.md the single source of agent rules ([d8023d6](https://github.com/SongshGeo/Python-Project-Template/commit/d8023d6527f2bc3b2abdaecab3172a51f8556f7e))
+* **memory-bank:** record the tooling modernization in progress ([a935a49](https://github.com/SongshGeo/Python-Project-Template/commit/a935a49e391fcae1d6477bed179620a512047c01))
+* point the READMEs and memory bank at the tour and Zensical docs ([1da53b6](https://github.com/SongshGeo/Python-Project-Template/commit/1da53b6e6b75e3be318e6cbb0e845d25a3bbab53))
+* update README and site for the modernized tooling ([a48287d](https://github.com/SongshGeo/Python-Project-Template/commit/a48287d0e43a869067466717510def5e11357ac1))
+
 ## [1.6.0](https://github.com/SongshGeo/Python-Project-Template/compare/v1.5.1...v1.6.0) (2026-07-02)
 
 
