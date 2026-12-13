@@ -8,10 +8,7 @@ authors = [
 license = {text = "MIT"}
 readme = "README.md"
 requires-python = ">=3.10,<3.14"
-dependencies = [
-    "typing-extensions>=4.12.2",
-    "future-annotations>=1.0.0",
-]
+dependencies = []
 
 # Development-only dependencies (PEP 735). They are not published as extras.
 # `uv sync` / `uv run` install the `dev` group by default; add `--group docs`
