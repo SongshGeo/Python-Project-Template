@@ -25,14 +25,17 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Publish to PyPI.
+  # Publish to PyPI (opt-in).
+  # Runs only when the repository variable PUBLISH_TO_PYPI is "true"
+  # (Settings → Secrets and variables → Actions → Variables), so the template
+  # and projects that are not libraries never try to publish.
   # Uses the PYPI_TOKEN repository secret. To switch to PyPI trusted
   # publishing instead, register this workflow on PyPI, grant
   # `id-token: write` to this job and drop the UV_PUBLISH_TOKEN env.
   publish-pypi:
     needs: release-please
     runs-on: ubuntu-latest
-    if: ${{ needs.release-please.outputs.release_created }}
+    if: ${{ needs.release-please.outputs.release_created && vars.PUBLISH_TO_PYPI == 'true' }}
     permissions:
       contents: read
     steps:
