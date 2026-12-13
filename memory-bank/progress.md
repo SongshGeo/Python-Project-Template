@@ -21,7 +21,13 @@ Usage:
   project's import name, resets the version to 0.1.0 and ships compiled zh/en
   gettext catalogs.
 - Lint is Ruff only (plus nbstripout, interrogate, mypy) via pre-commit.
-- CI: `ci.yml` (pre-commit + pytest 3.10–3.13), `docs.yml` (Pages, en + zh),
+- Docs split in two: `template-site/` is a build-free bilingual tour of the
+  template (transit-map design, content in `template-site/assets/content.js`),
+  published only in the template repo by `template-site.yml`; `docs/` is the
+  project's own Zensical skeleton. Setup deletes all template-only paths
+  (`TEMPLATE_ONLY_PATHS` in `configure_project.py`) and rewrites both READMEs.
+- CI: `ci.yml` (pre-commit + pytest 3.10–3.13), `docs.yml` (Zensical → Pages,
+  skipped in the template repo),
   `release-please.yml` (action v5, manifest mode; PyPI publish opt-in via the
   `PUBLISH_TO_PYPI` repo variable).
 
@@ -31,4 +37,10 @@ Usage:
   Delete it before any breaking-change release, or release-please's v2.0.0 tag
   will collide.
 - Consider ty (Astral) to replace mypy once it is stable for the project.
+- Python 3.10 reached end of life in Oct 2026; consider requires-python >= 3.11
+  (also Zensical's floor) and adding 3.14 to the CI/tox matrix.
+- When a station/file changes, update `template-site/assets/content.js` too —
+  the tour describes paths and commands literally.
+- `.claude/settings.json` still allows `Bash(mkdocs:*)`; swap it for
+  `Bash(zensical:*)` by hand (agents should not edit their own permissions).
 - `src/songshgeo/core` and `api` are still empty scaffolds.
