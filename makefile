@@ -1,7 +1,7 @@
 # Detect required commands
 GIT := $(shell command -v git 2> /dev/null)
 UV := $(shell command -v uv 2> /dev/null)
-# Control optional dependency groups (1 to enable, 0 to skip)
+# Control dependency groups (1 to enable, 0 to skip)
 DEV ?= 1
 DOCS ?= 0
 
@@ -56,8 +56,8 @@ check-package-manager:
 setup: check-package-manager
 	@echo "$(MSG_INSTALL_DEPS)"
 	@env -u VIRTUAL_ENV uv sync --no-install-project \
-		$(if $(DEV),--extra dev,) \
-		$(if $(DOCS),--extra docs,)
+		$(if $(filter 1,$(DEV)),,--no-dev) \
+		$(if $(filter 1,$(DOCS)),--group docs,)
 	@echo "$(MSG_INIT_PROJECT)"
 	@make configure-project
 
@@ -72,11 +72,11 @@ configure-project: check-package-manager
 	@env -u VIRTUAL_ENV uv run python scripts/configure_project.py
 
 docs:
-	@env -u VIRTUAL_ENV uv run mkdocs serve
+	@env -u VIRTUAL_ENV uv run --group docs mkdocs serve
 
 docs-build:
-	@env -u VIRTUAL_ENV uv run mkdocs build -f mkdocs.en.yml
-	@env -u VIRTUAL_ENV uv run mkdocs build -f mkdocs.zh.yml
+	@env -u VIRTUAL_ENV uv run --group docs mkdocs build -f mkdocs.en.yml
+	@env -u VIRTUAL_ENV uv run --group docs mkdocs build -f mkdocs.zh.yml
 
 tox:
 	@echo "$(MSG_TOX_ALL)"

@@ -2611,7 +2611,7 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 
-[package.optional-dependencies]
+[package.dev-dependencies]
 dev = [
     { name = "allure-pytest" },
     { name = "flake8" },
@@ -2649,40 +2649,45 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "allure-pytest", marker = "extra == 'dev'", specifier = ">=2.13.0" },
-    { name = "flake8", marker = "extra == 'dev'", specifier = ">=6.0.0" },
     { name = "future-annotations", specifier = ">=1.0.0" },
-    { name = "interrogate", marker = "extra == 'dev'", specifier = ">=1.7.0" },
-    { name = "ipykernel", marker = "extra == 'dev'", specifier = ">=6.21.2" },
-    { name = "ipywidgets", marker = "extra == 'dev'", specifier = ">=8.1.5" },
-    { name = "isort", marker = "extra == 'dev'", specifier = ">=5.12.0" },
-    { name = "mike", marker = "extra == 'docs'", specifier = ">=2.0.0" },
-    { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.4.2" },
-    { name = "mkdocs-awesome-pages-plugin", marker = "extra == 'docs'", specifier = ">=2.8.0" },
-    { name = "mkdocs-bibtex", marker = "extra == 'docs'", specifier = ">=2.8.16" },
-    { name = "mkdocs-callouts", marker = "extra == 'docs'", specifier = ">=1.9.0" },
-    { name = "mkdocs-exclude", marker = "extra == 'docs'", specifier = ">=1.0.2" },
-    { name = "mkdocs-ezlinks-plugin", marker = "extra == 'docs'", specifier = ">=0.1.14" },
-    { name = "mkdocs-git-authors-plugin", marker = "extra == 'docs'", specifier = ">=0.7.0" },
-    { name = "mkdocs-git-revision-date-localized-plugin", marker = "extra == 'docs'", specifier = ">=1.2.0" },
-    { name = "mkdocs-glightbox", marker = "extra == 'docs'", specifier = ">=0.3.2" },
-    { name = "mkdocs-jupyter", marker = "extra == 'docs'", specifier = ">=0.24.1" },
-    { name = "mkdocs-macros-plugin", marker = "extra == 'docs'", specifier = ">=0.7.0" },
-    { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.1.6" },
-    { name = "mkdocs-minify-plugin", marker = "extra == 'docs'", specifier = ">=0.6.4" },
-    { name = "mkdocs-redirects", marker = "extra == 'docs'", specifier = ">=1.2.0" },
-    { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.24.0" },
-    { name = "nbstripout", marker = "extra == 'dev'", specifier = ">=0.6.1" },
-    { name = "pre-commit-hooks", marker = "extra == 'dev'", specifier = ">=4.4.0" },
-    { name = "pydocstyle", marker = "extra == 'dev'", specifier = ">=6.3.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.2.1" },
-    { name = "pytest-mpl", marker = "extra == 'dev'", specifier = ">=0.17.0" },
-    { name = "questionary", marker = "extra == 'dev'", specifier = ">=2.0,<3.0" },
-    { name = "snakeviz", marker = "extra == 'dev'", specifier = ">=2.2.0" },
-    { name = "tox", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "typing-extensions", specifier = ">=4.12.2" },
 ]
-provides-extras = ["dev", "docs"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "allure-pytest", specifier = ">=2.13.0" },
+    { name = "flake8", specifier = ">=6.0.0" },
+    { name = "interrogate", specifier = ">=1.7.0" },
+    { name = "ipykernel", specifier = ">=6.21.2" },
+    { name = "ipywidgets", specifier = ">=8.1.5" },
+    { name = "isort", specifier = ">=5.12.0" },
+    { name = "nbstripout", specifier = ">=0.6.1" },
+    { name = "pre-commit-hooks", specifier = ">=4.4.0" },
+    { name = "pydocstyle", specifier = ">=6.3.0" },
+    { name = "pytest", specifier = ">=7.2.1" },
+    { name = "pytest-mpl", specifier = ">=0.17.0" },
+    { name = "questionary", specifier = ">=2.0,<3.0" },
+    { name = "snakeviz", specifier = ">=2.2.0" },
+    { name = "tox", specifier = ">=4.22.0" },
+]
+docs = [
+    { name = "mike", specifier = ">=2.0.0" },
+    { name = "mkdocs", specifier = ">=1.4.2" },
+    { name = "mkdocs-awesome-pages-plugin", specifier = ">=2.8.0" },
+    { name = "mkdocs-bibtex", specifier = ">=2.8.16" },
+    { name = "mkdocs-callouts", specifier = ">=1.9.0" },
+    { name = "mkdocs-exclude", specifier = ">=1.0.2" },
+    { name = "mkdocs-ezlinks-plugin", specifier = ">=0.1.14" },
+    { name = "mkdocs-git-authors-plugin", specifier = ">=0.7.0" },
+    { name = "mkdocs-git-revision-date-localized-plugin", specifier = ">=1.2.0" },
+    { name = "mkdocs-glightbox", specifier = ">=0.3.2" },
+    { name = "mkdocs-jupyter", specifier = ">=0.24.1" },
+    { name = "mkdocs-macros-plugin", specifier = ">=0.7.0" },
+    { name = "mkdocs-material", specifier = ">=9.1.6" },
+    { name = "mkdocs-minify-plugin", specifier = ">=0.6.4" },
+    { name = "mkdocs-redirects", specifier = ">=1.2.0" },
+    { name = "mkdocstrings", extras = ["python"], specifier = ">=0.24.0" },
+]
 
 [[package]]
 name = "soupsieve"

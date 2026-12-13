@@ -13,10 +13,13 @@ dependencies = [
     "future-annotations>=1.0.0",
 ]
 
-[project.optional-dependencies]
+# Development-only dependencies (PEP 735). They are not published as extras.
+# `uv sync` / `uv run` install the `dev` group by default; add `--group docs`
+# (or `--all-groups`) for the documentation toolchain.
+[dependency-groups]
 dev = [
     "pytest>=7.2.1",
-    "tox>=4.0.0",
+    "tox>=4.22.0",
     "ipywidgets>=8.1.5",
     "allure-pytest>=2.13.0",
     "ipykernel>=6.21.2",

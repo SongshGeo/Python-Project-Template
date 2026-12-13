@@ -34,7 +34,7 @@ This updates `[project]` in `pyproject.toml`, rewrites `README.md`, clears
 ## 3. Install dependencies
 
 ```bash
-uv sync --all-extras
+uv sync --all-groups
 ```
 
 (or `make setup` for the guided make path). uv is required — if it is missing,

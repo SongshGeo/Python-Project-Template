@@ -34,7 +34,9 @@ implementation plans live in `memory-bank/plans/`.
 - **Style:** Black (88 cols), isort (`--profile black`), Ruff (lint + format).
   Docstring coverage is gated by interrogate (`--fail-under=80`).
 - **Dependencies:** manage with `uv` only (`uv add`, `uv sync`). Runtime deps go
-  in `[project.dependencies]`; dev/docs in `[project.optional-dependencies]`.
+  in `[project.dependencies]` (`uv add <pkg>`); dev/docs tooling goes in PEP 735
+  `[dependency-groups]` (`uv add --dev <pkg>`, `uv add --group docs <pkg>`).
+  Commit `uv.lock`.
 
 ## Testing
 
@@ -91,5 +93,5 @@ make tox                # tox across Python 3.10–3.13
 make tox-e pyversion=py311
 ```
 
-Direct uv usage: `uv sync --all-extras`, `uv run pytest`, `uv add <pkg>`,
-`uv add --optional dev <pkg>`, `uv build`.
+Direct uv usage: `uv sync` (runtime + dev group), `uv sync --all-groups` (adds
+docs), `uv run pytest`, `uv add <pkg>`, `uv add --dev <pkg>`, `uv build`.
