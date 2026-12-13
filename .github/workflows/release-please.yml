@@ -18,12 +18,41 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      pr: ${{ steps.release.outputs.pr }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # Keep uv.lock in step with the release PR.
+  # release-please bumps the version in pyproject.toml but not in uv.lock,
+  # which records the project's own version; without this, `uv sync --locked`
+  # fails on the release PR and on the branch once it is merged.
+  sync-lock:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.pr }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Update uv.lock and push it to the release PR
+        run: |
+          uv lock
+          if git diff --quiet uv.lock; then
+            echo "uv.lock already matches the release version."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update uv.lock for the release" uv.lock
+          git push
 
   # Publish to PyPI (opt-in).
   # Runs only when the repository variable PUBLISH_TO_PYPI is "true"
