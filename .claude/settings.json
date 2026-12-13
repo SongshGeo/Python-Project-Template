@@ -6,7 +6,7 @@
       "Bash(make:*)",
       "Bash(pytest:*)",
       "Bash(pre-commit:*)",
-      "Bash(mkdocs:*)",
+      "Bash(zensical:*)",
       "Bash(tox:*)",
       "Bash(interrogate:*)",
       "Bash(git status:*)",

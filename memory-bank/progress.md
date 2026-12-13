@@ -41,6 +41,4 @@ Usage:
   (also Zensical's floor) and adding 3.14 to the CI/tox matrix.
 - When a station/file changes, update `template-site/assets/content.js` too —
   the tour describes paths and commands literally.
-- `.claude/settings.json` still allows `Bash(mkdocs:*)`; swap it for
-  `Bash(zensical:*)` by hand (agents should not edit their own permissions).
 - `src/songshgeo/core` and `api` are still empty scaffolds.
