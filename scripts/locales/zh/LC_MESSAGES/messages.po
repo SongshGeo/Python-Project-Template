@@ -37,3 +37,6 @@ msgstr "项目描述:"
 
 msgid "\\n✨ Project configuration completed!"
 msgstr "\\n✨ 项目配置已完成!"
+
+msgid "✓ Reset version to {version} in {path}"
+msgstr "✓ 已将 {path} 中的版本重置为 {version}"

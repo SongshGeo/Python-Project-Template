@@ -7,15 +7,23 @@
 
 """Tests for the configure_project script."""
 
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
 
 from scripts.configure_project import (
+    INITIAL_VERSION,
     configure_files,
     main,
+    reset_version,
     setup_description_files,
 )
+
+if TYPE_CHECKING:
+    from _pytest.monkeypatch import MonkeyPatch
 
 
 class TestConfigureFiles:
@@ -69,15 +77,55 @@ class TestSetupDescriptionFiles:
         assert mock_write_text.call_count == 2
 
 
+class TestResetVersion:
+    """Test reset_version function."""
+
+    def test_resets_pyproject_and_manifest(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """A fresh project starts at INITIAL_VERSION in both version sources."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "pyproject.toml").write_text(
+            '[project]\nname = "x"\nversion = "1.6.0"\n\n'
+            '[tool.other]\nversion = "9.9.9"\n',
+            encoding="utf-8",
+        )
+        (tmp_path / ".release-please-manifest.json").write_text(
+            '{".": "1.6.0"}\n', encoding="utf-8"
+        )
+
+        reset_version()
+
+        pyproject = (tmp_path / "pyproject.toml").read_text(encoding="utf-8")
+        assert f'version = "{INITIAL_VERSION}"' in pyproject
+        # Only the [project] version is touched.
+        assert 'version = "9.9.9"' in pyproject
+        manifest = json.loads(
+            (tmp_path / ".release-please-manifest.json").read_text(encoding="utf-8")
+        )
+        assert manifest == {".": INITIAL_VERSION}
+
+    def test_missing_files_are_skipped(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """Without pyproject or manifest, nothing is created and nothing fails."""
+        monkeypatch.chdir(tmp_path)
+
+        reset_version()
+
+        assert list(tmp_path.iterdir()) == []
+
+
 class TestMain:
     """Test main function."""
 
+    @patch("scripts.configure_project.reset_version")
     @patch("scripts.configure_project.setup_description_files")
     @patch("scripts.configure_project.configure_files")
     @patch("scripts.configure_project.questionary")
     @patch("scripts.configure_project.print")
     def test_main_function_calls(
-        self, mock_print, mock_questionary, mock_configure, mock_setup
+        self, mock_print, mock_questionary, mock_configure, mock_setup, mock_reset
     ):
         """Test that main function calls all required functions."""
         # Setup
@@ -89,13 +137,15 @@ class TestMain:
         # Assert
         mock_configure.assert_called_once()
         mock_setup.assert_called_once()
+        mock_reset.assert_called_once()
 
+    @patch("scripts.configure_project.reset_version")
     @patch("scripts.configure_project.setup_description_files")
     @patch("scripts.configure_project.configure_files")
     @patch("scripts.configure_project.questionary")
     @patch("scripts.configure_project.print")
     def test_main_non_interactive(
-        self, mock_print, mock_questionary, mock_configure, mock_setup
+        self, mock_print, mock_questionary, mock_configure, mock_setup, mock_reset
     ):
         """Test that --name/--description skip the interactive prompts."""
         # Run - both args supplied -> non-interactive

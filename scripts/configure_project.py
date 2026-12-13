@@ -21,7 +21,9 @@ Examples:
 
 import argparse
 import gettext
+import json
 import os
+import re
 from pathlib import Path
 
 import questionary
@@ -29,6 +31,8 @@ import questionary
 LOCALE_DIR = Path(__file__).parent / "locales"
 DEFAULT_LANG = "en"
 SUPPORTED_LANGS = {"en", "zh"}
+INITIAL_VERSION = "0.1.0"
+RELEASE_MANIFEST = ".release-please-manifest.json"
 
 
 def get_translator() -> gettext.NullTranslations:
@@ -118,6 +122,53 @@ def setup_description_files(title: str, description: str) -> None:
     )
 
 
+def reset_version(version: str = INITIAL_VERSION) -> None:
+    """
+    Reset the project version for a freshly created project.
+
+    The template ships with its own release history. A new project starts
+    over, so the ``[project]`` version in pyproject.toml and the root entry of
+    the release-please manifest are both set to ``version``. Missing files are
+    skipped.
+
+    Args:
+        version: The version the new project starts from.
+
+    Example:
+        >>> reset_version()
+        ✓ Reset version to 0.1.0 in pyproject.toml
+        ✓ Reset version to 0.1.0 in .release-please-manifest.json
+    """
+    pyproject_path = Path("pyproject.toml")
+    if pyproject_path.exists():
+        content = pyproject_path.read_text(encoding="utf-8")
+        # The first top-level ``version = "..."`` line is the [project] one.
+        content = re.sub(
+            r'^version = "[^"]*"',
+            f'version = "{version}"',
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        pyproject_path.write_text(content, encoding="utf-8")
+        print(
+            _("✓ Reset version to {version} in {path}").format(
+                version=version, path="pyproject.toml"
+            )
+        )
+
+    manifest_path = Path(RELEASE_MANIFEST)
+    if manifest_path.exists():
+        manifest_path.write_text(
+            json.dumps({".": version}, indent=2) + "\n", encoding="utf-8"
+        )
+        print(
+            _("✓ Reset version to {version} in {path}").format(
+                version=version, path=RELEASE_MANIFEST
+            )
+        )
+
+
 def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
     """
     Parse command-line arguments for the configuration script.
@@ -149,6 +200,7 @@ def main(argv: "list[str] | None" = None) -> None:
         2. Update the [project] section of pyproject.toml
         3. Create/update README.md
         4. Clear CHANGELOG.md
+        5. Reset the version to ``INITIAL_VERSION``
 
     Example:
         $ python scripts/configure_project.py --name my-project \\
@@ -181,6 +233,7 @@ def main(argv: "list[str] | None" = None) -> None:
 
     configure_files(project_name, project_description)
     setup_description_files(project_name, project_description)
+    reset_version()
     print(_("\n✨ Project configuration completed!"))
 
 
