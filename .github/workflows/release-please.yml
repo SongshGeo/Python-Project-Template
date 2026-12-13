@@ -8,44 +8,46 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  id-token: write
 
 jobs:
-  # Create release
+  # Open/update the release PR, and tag a release when it is merged.
+  # Settings live in release-please-config.json; the current version is
+  # tracked in .release-please-manifest.json.
   release-please:
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: google-github-actions/release-please-action@v3
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
-          release-type: python
-          package-name: ${project_name}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
 
-  # Publish to PyPI
+  # Publish to PyPI (opt-in).
+  # Runs only when the repository variable PUBLISH_TO_PYPI is "true"
+  # (Settings → Secrets and variables → Actions → Variables), so the template
+  # and projects that are not libraries never try to publish.
+  # Uses the PYPI_TOKEN repository secret. To switch to PyPI trusted
+  # publishing instead, register this workflow on PyPI, grant
+  # `id-token: write` to this job and drop the UV_PUBLISH_TOKEN env.
   publish-pypi:
     needs: release-please
     runs-on: ubuntu-latest
-    if: ${{ needs.release-please.outputs.release_created }}
+    if: ${{ needs.release-please.outputs.release_created && vars.PUBLISH_TO_PYPI == 'true' }}
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.x'
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Build and publish
         env:
-          UV_PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
         run: |
-          source "$HOME/.cargo/env"
           uv build
           uv publish
 
@@ -55,7 +57,7 @@ jobs:
   #   runs-on: ubuntu-latest
   #   if: ${{ needs.release-please.outputs.release_created }}
   #   steps:
-  #     - uses: actions/checkout@v3
+  #     - uses: actions/checkout@v7
   #     - name: Zip src folder
   #       run: zip -r src.zip src/
   #     - name: Upload Release Asset

@@ -1,6 +1,6 @@
 # Python Project Template
 
-[English](index.md) | [中文](https://songshgeo.github.io/project_template/zh/)
+[English](index.md) | [中文](https://songshgeo.github.io/Python-Project-Template/zh/)
 
 A modern Python project template with a full toolchain and best practices baked in.
 
@@ -11,7 +11,7 @@ A modern Python project template with a full toolchain and best practices baked 
     - 🔧 Code quality enforced by `pre-commit`
     - 📝 Documentation with `mkdocs`
     - 🎯 Doc coverage via `interrogate`
-    - 🔍 Code checks with `ruff`, `flake8`, `mypy`
+    - 🔍 Lint and format with `ruff`, type checks with `mypy`
 
 ## Quick Start
 
@@ -25,7 +25,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ```bash
 # Clone the template
-git clone https://github.com/SongshGeo/project_template.git my-project
+git clone https://github.com/SongshGeo/Python-Project-Template.git my-project
 cd my-project
 
 # Initialize
@@ -42,7 +42,7 @@ make test
 make report
 
 # Run code checks
-pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 !!! tip "Need help?"
@@ -52,12 +52,13 @@ pre-commit run --all-files
 
 ```tree
 .
-├── src/                    # Source code
+├── src/<package>/          # Source code (renamed by the config script)
 ├── tests/                  # Tests
 ├── config/                 # Config files
 ├── docs/                   # Documentation
 ├── scripts/                # Utility scripts
 ├── pyproject.toml          # Project config
+├── uv.lock                 # Locked dependencies (committed)
 ├── makefile                # Shortcuts
 └── README.md               # Project overview
 ```
@@ -68,9 +69,7 @@ pre-commit run --all-files
 - **uv**: extremely fast; this template is uv-only
 
 ### Code quality
-- Black: formatting
-- Ruff: blazing-fast lint/format
-- Flake8: style checks
+- Ruff: blazing-fast lint (incl. import sorting) and formatting
 - MyPy: type checks
 - Interrogate: doc coverage
 
@@ -97,8 +96,8 @@ pre-commit run --all-files
 | Feature        | Tool              | Notes                          |
 |----------------|-------------------|--------------------------------|
 | Package mgmt   | uv                | Modern dependency management   |
-| Formatting     | Black, Ruff       | Consistent style               |
-| Linting        | Ruff, Flake8, MyPy| Multi-layer quality            |
+| Formatting     | Ruff              | Consistent style               |
+| Linting        | Ruff, MyPy        | Multi-layer quality            |
 | Testing        | Pytest, Tox       | Comprehensive coverage         |
 | Reports        | Allure            | Visual test reports            |
 | Docs           | MkDocs            | Professional doc site          |
@@ -141,5 +140,5 @@ Contributions welcome. Typical steps:
 ## Links
 
 - 📖 [Full docs](doc/quick-start.md)
-- 🔧 [GitHub repo](https://github.com/SongshGeo/project_template)
+- 🔧 [GitHub repo](https://github.com/SongshGeo/Python-Project-Template)
 - 👤 [Author site](https://cv.songshgeo.com/)

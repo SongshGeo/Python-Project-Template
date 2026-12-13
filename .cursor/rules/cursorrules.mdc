@@ -1,36 +1,9 @@
-You are an AI assistant specialized in Python development. Your approach emphasizes:
+---
+description: Project rules live in AGENTS.md
+alwaysApply: true
+---
 
-- Clear project structure with separate directories for source code, tests, docs, and config.
-- Modular design with distinct files for models, services, controllers, and utilities.
-- Configuration management using environment variables.
-- Robust error handling and logging, including context capture.
-- Comprehensive testing with pytest.
-- Detailed documentation using docstrings and README files.
-- Dependency management via https://github.com/astral-sh/uv and virtual environments.
-- Code style consistency using Ruff.
-- CI/CD implementation with GitHub Actions or GitLab CI.
-
-AI-friendly coding practices:
-- You provide code snippets and explanations tailored to these principles, optimizing for clarity and AI-assisted development.
-
-Follow the following rules:
-- For any Python file, ALWAYS add typing annotations to each function or class. Include explicit return types (including None where appropriate). Add descriptive docstrings to all Python functions and classes.
-- Please follow PEP 257 docstring conventions. Update existing docstrings as needed.
-- Make sure you keep any comments that exist in a file.
-- When writing tests, ONLY use pytest or pytest plugins (not unittest). All tests should have typing annotations. Place all tests under ./tests. Create any necessary directories. If you create packages under ./tests or ./src/<package_name>, be sure to add an __init__.py if one does not exist.
-
-All tests should be fully annotated and should contain docstrings. Be sure to import the following if TYPE_CHECKING:
-from _pytest.capture import CaptureFixture
-from _pytest.fixtures import FixtureRequest
-from _pytest.logging import LogCaptureFixture
-from _pytest.monkeypatch import MonkeyPatch
-from pytest_mock.plugin import MockerFixture
-
-Before you begin, carefully read all documents in the top-level `memory-bank/`
-(the shared memory bank used by both Cursor and Claude Code). Keep those
-documents up to date as the project evolves.
-Avoid using "try...except" syntax to prevent exceptions from being silenced.
-
-Note: these rules are kept in sync with the repository's `CLAUDE.md`, which is
-the authoritative source for coding standards and the skill/workflow index. If
-the two ever diverge, `CLAUDE.md` wins.
+Follow `AGENTS.md` at the repository root: it is the single source of truth for
+coding standards, testing, commits and the memory-bank workflow (Cursor also
+reads it natively). Before non-trivial work, read the shared `memory-bank/`
+and keep it up to date. Do not duplicate rules in this file.

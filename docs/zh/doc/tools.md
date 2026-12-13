@@ -1,6 +1,6 @@
 # 工具链说明
 
-[中文](tools.md) | [English](https://songshgeo.github.io/project_template/en/doc/tools/)
+[中文](tools.md) | [English](https://songshgeo.github.io/Python-Project-Template/doc/tools/)
 
 本模板集成了众多优秀的开发工具，以提高代码质量、开发效率和项目管理。本章节详细说明各个工具的作用和使用方法。
 
@@ -19,12 +19,16 @@
 **常用命令：**
 
 ```bash
-# 安装依赖
-uv sync --all-extras
+# 安装依赖（运行时依赖 + dev 依赖组）
+uv sync
+
+# 同时安装 docs 依赖组
+uv sync --all-groups
 
 # 添加依赖
-uv add package-name
-uv add --optional dev package-name
+uv add package-name               # 运行时依赖 → [project.dependencies]
+uv add --dev package-name         # 开发依赖 → [dependency-groups] dev
+uv add --group docs package-name  # 文档依赖 → [dependency-groups] docs
 
 # 移除依赖
 uv remove package-name
@@ -42,86 +46,34 @@ uv pip compile pyproject.toml
 
 ## 代码质量
 
-### Black（代码格式化）
-
-**作用：** 自动格式化 Python 代码，确保一致的代码风格。
-
-**配置位置：** `.pre-commit-config.yaml`
-
-**使用：**
-
-```bash
-# 自动格式化
-black src/ tests/
-
-# 检查是否需要格式化（CI 中使用）
-black --check src/
-
-# 格式化 Jupyter notebooks
-black --include \.ipynb$ notebooks/
-```
-
-**配置选项：** `pyproject.toml` 中的 `[tool.black]` 段
-
 ### Ruff（代码检查 + 格式化）
 
-**作用：** 极快的 Python linter 和 formatter（Rust 编写）。
+**作用：** 极快的 Python linter 和 formatter（Rust 编写）。本模板只使用 Ruff，
+它取代了 Black、isort 和 Flake8。
 
 **优势：**
 - 速度极快（比 flake8 快 100 倍）
-- 集成多个工具（flake8, isort, pyupgrade 等）
-- 内置代码格式化功能
+- 集成多个规则集（pycodestyle、pyflakes、isort、pyupgrade、bugbear 等）
+- 内置代码格式化功能（`ruff format`，兼容 Black 风格）
 
 **使用：**
 
 ```bash
-# 检查代码
-ruff check src/
+# 检查代码（含 import 排序）
+uv run ruff check .
 
 # 自动修复
-ruff check --fix src/
+uv run ruff check --fix .
 
 # 格式化代码
-ruff format src/
+uv run ruff format .
 
-# 检查所有文件
-pre-commit run ruff --all-files
-pre-commit run ruff-format --all-files
+# 通过 pre-commit 检查所有文件
+uv run pre-commit run ruff-check --all-files
+uv run pre-commit run ruff-format --all-files
 ```
 
-**配置选项：** `pyproject.toml` 中的 `[tool.ruff]` 段
-
-### Flake8（代码检查）
-
-**作用：** 检查 Python 代码风格和错误。
-
-**配置位置：** `pyproject.toml` 中的 `[tool.flake8]` 段
-
-**使用：**
-
-```bash
-# 检查代码
-flake8 src/ tests/
-
-# 检查单个文件
-flake8 src/core/exp.py
-```
-
-### isort（导入排序）
-
-**作用：** 自动排序 Python import 语句。
-
-**配置：** 使用 Black 配置文件，确保与 Black 兼容。
-
-**使用：**
-
-```bash
-# 自动排序 import
-isort src/ tests/
-
-# 检查是否需要排序
-isort --check src/
-```
+**配置选项：** `pyproject.toml` 中的 `[tool.ruff]` 段（`line-length = 88`，`target-version = "py310"`）
 
 ### MyPy（类型检查）
 
@@ -129,12 +81,11 @@ isort --check src/
 
 **使用：**
 
+MyPy 通过 pre-commit hook 运行（参数 `--ignore-missing-imports`，忽略第三方库缺失的类型信息）：
+
 ```bash
 # 类型检查
-mypy src/
-
-# 忽略缺失的导入（常见于第三方库）
-mypy --ignore-missing-imports src/
+uv run pre-commit run mypy --all-files
 ```
 
 **添加类型注解示例：**
@@ -155,13 +106,13 @@ def greet(name: str) -> str:
 
 ```bash
 # 检查文档覆盖率
-interrogate src/
+uv run interrogate src/
 
 # 指定最低覆盖率
-interrogate --fail-under=80 src/
+uv run interrogate --fail-under=80 src/
 
 # 查看详细报告
-interrogate --verbose src/
+uv run interrogate --verbose src/
 ```
 
 **提高文档覆盖率：**
@@ -207,13 +158,13 @@ pytest tests/test_core.py::test_example
 # 详细输出
 pytest -v
 
-# 显示覆盖率
-pytest --cov=src --cov-report=html
+# 显示覆盖率（需先 uv add --dev pytest-cov；my_project 为包的导入名）
+pytest --cov=my_project --cov-report=html
 
 # 运行失败的测试
 pytest --lf
 
-# 并行运行
+# 并行运行（需先 uv add --dev pytest-xdist）
 pytest -n auto
 ```
 
@@ -221,7 +172,7 @@ pytest -n auto
 
 ```python
 import pytest
-from src.core.example import Example
+from my_project.core.example import Example
 
 
 def test_example():
@@ -234,22 +185,26 @@ def test_example():
 
 **作用：** 测试多个 Python 版本的兼容性。
 
-**配置文件：** `tox.ini`
+**配置文件：** `tox.ini`（使用 tox-uv：`requires = tox-uv>=1.29`，
+`runner = uv-venv-lock-runner`，按 `uv.lock` 安装 `dev` 依赖组后执行 `pytest {posargs}`，
+环境为 py310–py313）
 
 **使用：**
 
 ```bash
 # 运行所有环境
-tox
+make tox
+# 或
+uv run tox
 
 # 测试特定版本
-tox -e py311
+uv run tox -e py311
 
 # 并行运行
-tox -p
+uv run tox -p
 
 # 查看可用环境
-tox list
+uv run tox list
 ```
 
 ### Allure（测试报告）
@@ -274,20 +229,21 @@ allure serve tmp/allure_results
 
 **作用：** 生成项目文档网站。
 
-**配置文件：** `mkdocs.yml`（如存在）
+**配置文件：** `mkdocs.en.yml`（英文）、`mkdocs.zh.yml`（中文）；`mkdocs.yml` 仅包含
+`INHERIT: mkdocs.en.yml`
 
 **使用：**
 
 ```bash
 # 启动开发服务器
-uv run mkdocs serve
+make docs
 
-# 构建静态网站
-uv run mkdocs build
-
-# 部署到 GitHub Pages
-uv run mike deploy 3.10
+# 构建静态网站（英文 + 中文）
+make docs-build
 ```
+
+推送到 master/main 且修改了文档时，`.github/workflows/docs.yml` 会自动将文档部署到
+GitHub Pages（英文位于站点根目录，中文位于 `/zh/`）。
 
 ### Jupyter Notebook
 
@@ -303,7 +259,7 @@ uv run jupyter lab
 uv run jupyter notebook
 
 # 管理 notebook 输出
-nbstripout --keep-output
+uv run nbstripout --keep-output
 ```
 
 ## Pre-commit（Git Hooks）
@@ -312,17 +268,21 @@ nbstripout --keep-output
 
 **配置文件：** `.pre-commit-config.yaml`
 
+**已配置的 hooks：** ruff-check（`--fix`）、ruff-format、nbstripout（`--keep-output`）、
+check-ast、check-toml、check-yaml（`--unsafe`）、end-of-file-fixer、trailing-whitespace、
+interrogate（`--fail-under=80`）、mypy
+
 **使用：**
 
 ```bash
 # 安装 hooks
-pre-commit install
+uv run pre-commit install
 
 # 手动运行所有检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 
 # 运行特定 hook
-pre-commit run black --all-files
+uv run pre-commit run ruff-check --all-files
 
 # 跳过 hooks（不推荐）
 git commit --no-verify
@@ -349,10 +309,10 @@ profiler.enable()
 your_function()
 
 profiler.disable()
-profiler.dump_stats('tmp/profile.stats')
+profiler.dump_stats("tmp/profile.stats")
 
 # 启动可视化
-main(['tmp/profile.stats'])
+main(["tmp/profile.stats"])
 ```
 
 ## 版本管理
@@ -361,13 +321,13 @@ main(['tmp/profile.stats'])
 
 **作用：** 自动化版本管理和发布流程。
 
-**配置文件：** `release-please-config.json`
+**配置文件：** `release-please-config.json`、`.release-please-manifest.json`（记录当前版本）
 
 **工作流程：**
-1. 推送代码到 main 分支
+1. 推送代码到 main/master 分支
 2. Release Please 自动创建版本 PR
 3. 合并 PR 后自动创建 release 和 tag
-4. GitHub Actions 自动构建和发布
+4. 若仓库变量 `PUBLISH_TO_PYPI` 为 `"true"`，GitHub Actions 自动构建并发布到 PyPI
 
 ## 配置最佳实践
 
@@ -382,11 +342,12 @@ main(['tmp/profile.stats'])
 确保 CI 中运行：
 
 ```yaml
-- pre-commit run --all-files
-- pytest
-- interrogate --fail-under=80
-- tox
+- uv sync --locked
+- uv run pre-commit run --all-files   # 含 ruff、interrogate、mypy
+- uv run pytest                       # Python 3.10–3.13 矩阵
 ```
+
+模板自带的 `.github/workflows/ci.yml` 已实现上述流程。
 
 ### 团队协作
 
@@ -398,15 +359,14 @@ main(['tmp/profile.stats'])
 
 ### 工具冲突
 
-如果多个工具有冲突（如 isort 和 ruff），建议：
-1. 统一使用 ruff（更快）
-2. 或配置它们使用相同的设置
+本模板已统一使用 Ruff 完成检查、import 排序和格式化。如果从旧项目迁移后仍残留
+Black、isort 或 Flake8 的配置，建议删除它们，只保留 `[tool.ruff]`。
 
 ### 性能优化
 
 - 使用 ruff 替代 flake8（更快）
 - 使用 uv 替代 pip（更快）
-- 使用 pytest-xdist 并行运行测试
+- 使用 pytest-xdist 并行运行测试（`uv add --dev pytest-xdist`）
 
 ### 常见错误
 

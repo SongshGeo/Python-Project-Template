@@ -1,19 +1,19 @@
 # Development Guide
 
-[English](development.md) | [中文](https://songshgeo.github.io/project_template/zh/doc/development/)
+[English](development.md) | [中文](https://songshgeo.github.io/Python-Project-Template/zh/doc/development/)
 
 Coding standards, workflow, and best practices for this template.
 
 !!! note "Source of truth for Claude Code"
-    The root `CLAUDE.md` is the authoritative coding standards and skill index for
-    this project — start there. The top-level `memory-bank/` drives a
+    The root `AGENTS.md` holds this project's coding standards for every agent
+    (`CLAUDE.md` imports it and indexes the skills) — start there. The top-level `memory-bank/` drives a
     plan → architect → progress loop: read it before you start, and update it when
     you finish so the context stays current for the next session.
 
 ## Code Style
 
 ### Python style
-- Follow [PEP 8]; auto-format with Black (88 cols)
+- Follow [PEP 8]; lint and auto-format with Ruff (88 cols, `[tool.ruff]`)
 - Meaningful names; add type hints
 - Google-style docstrings
 
@@ -66,13 +66,12 @@ items: list[str] = ["apple", "banana"]
 Optional and unions:
 
 ```python
-from typing import Optional, Union
-
-def find_user(user_id: str) -> Optional[dict]:
+def find_user(user_id: str) -> dict | None:
     """Find user by ID."""
     ...
 
-def process_value(value: Union[int, str]) -> str:
+
+def process_value(value: int | str) -> str:
     """Process integer or string value."""
     return str(value)
 ```
@@ -80,11 +79,12 @@ def process_value(value: Union[int, str]) -> str:
 Generics:
 
 ```python
-from typing import TypeVar, List
+from typing import TypeVar
 
 T = TypeVar("T")
 
-def reverse(items: List[T]) -> List[T]:
+
+def reverse(items: list[T]) -> list[T]:
     """Reverse a list."""
     return items[::-1]
 ```
@@ -95,7 +95,7 @@ def reverse(items: List[T]) -> List[T]:
 
 ```
 feature/add-user-authentication
-bugfix/fix-login-error
+fix/login-error
 hotfix/critical-security-patch
 refactor/improve-api-structure
 docs/update-readme
@@ -127,13 +127,13 @@ Closes #123"
 
 ### Pre-commit checks
 
-Automatically run before commit:
-1. black
-2. ruff
-3. flake8
-4. mypy
-5. interrogate
-6. isort
+Automatically run before commit (`uv run pre-commit install` once):
+1. ruff-check (`--fix`; includes import sorting)
+2. ruff-format
+3. nbstripout (`--keep-output`)
+4. check-ast, check-toml, check-yaml, end-of-file-fixer, trailing-whitespace
+5. interrogate (`--fail-under=80`)
+6. mypy
 
 Skip (not recommended):
 
@@ -159,7 +159,7 @@ tests/
 
 ```python
 import pytest
-from src.core.example import Example
+from my_project.core.example import Example
 
 
 class TestExample:
@@ -187,6 +187,7 @@ class TestExample:
 ### Coverage targets
 - Minimum: 80%
 - Core logic: 100%
+- Measure with `uv run pytest --cov=<import_name>` (`uv add --dev pytest-cov` first)
 - Check doc coverage with `interrogate`
 
 ## Code Review Checklist
@@ -213,6 +214,7 @@ Profile with `snakeviz`:
 ```python
 import cProfile
 
+
 def profile_code(func):
     """Profile a function."""
     profiler = cProfile.Profile()
@@ -231,6 +233,7 @@ def profile_code(func):
 import logging
 
 logger = logging.getLogger(__name__)
+
 
 def process_user_data(user_id: str) -> dict:
     """Process user data with proper error handling."""
@@ -252,6 +255,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 def important_operation(value: str) -> None:
     """Perform important operation with logging."""
     logger.info("Starting important operation with value: %s", value)
@@ -267,6 +271,7 @@ def important_operation(value: str) -> None:
 
 ```python
 from contextlib import contextmanager
+
 
 @contextmanager
 def managed_resource(resource):

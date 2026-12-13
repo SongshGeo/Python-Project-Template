@@ -2,7 +2,14 @@ name: Deploy Docs
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
+    paths:
+      - "docs/**"
+      - "mkdocs.*.yml"
+      - "src/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,43 +24,37 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
 
       - name: Install dependencies
-        run: |
-          source $HOME/.cargo/env
-          uv sync --all-extras
+        run: uv sync --locked --group docs
 
       - name: Build documentation (en + zh)
         run: |
-          source $HOME/.cargo/env
-          # Clean site directory to ensure fresh build
-          rm -rf site
-          # Build English documentation (outputs to site/)
-          uv run mkdocs build -f mkdocs.en.yml
-          # Build Chinese documentation (outputs to site/zh/)
-          uv run mkdocs build -f mkdocs.zh.yml
-          # Verify both versions were built
-          ls -la site/
-          ls -la site/zh/ || echo "Warning: Chinese docs not found"
+          # English at the site root, Chinese under site/zh/
+          uv run --group docs mkdocs build --strict -f mkdocs.en.yml
+          uv run --group docs mkdocs build --strict -f mkdocs.zh.yml
+          test -f site/index.html
+          test -f site/zh/index.html
 
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./site
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

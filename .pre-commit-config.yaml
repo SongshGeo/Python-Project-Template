@@ -1,46 +1,39 @@
 repos:
--   repo: https://github.com/psf/black
-    rev: '25.9.0'
+  # Ruff replaces black, isort and flake8: one tool for lint, import sorting
+  # and formatting (Python files and notebooks). Settings: [tool.ruff] in
+  # pyproject.toml.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
     hooks:
-    -   id: black
-    -   id: black-jupyter
--   repo: https://github.com/PyCQA/flake8
-    rev: '7.3.0'
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
     hooks:
-    -   id: flake8
-        args: ['--max-line-length=88', '--extend-ignore=E203,E501,W503', '--exclude=.venv']
--   repo: https://github.com/PyCQA/isort
-    rev: '7.0.0'
+      - id: nbstripout
+        args: ["--keep-output"]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
     hooks:
-    -   id: isort
-        args: ['--profile=black']
-- repo: https://github.com/kynan/nbstripout
-  rev: 0.8.1
-  hooks:
-    - id: nbstripout
-      args: ['--keep-output']
-- repo: https://github.com/astral-sh/ruff-pre-commit
-  # Ruff version.
-  rev: v0.14.2
-  hooks:
-    # Run the linter.
-    - id: ruff
-      args: [ --fix ]
-    # Run the formatter.
-    - id: ruff-format
--   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: 'v6.0.0'
+      - id: check-ast
+      - id: check-toml
+      - id: check-yaml
+        # mkdocs configs use !!python/name tags; check syntax only.
+        args: [--unsafe]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/econchick/interrogate
+    rev: 1.7.0
     hooks:
-    -   id: check-ast
-    -   id: end-of-file-fixer
-    -   id: trailing-whitespace
-- repo: https://github.com/econchick/interrogate
-  rev: 1.7.0
-  hooks:
-    - id: interrogate
-      args: [--verbose, --fail-under=80]
--   repo: https://github.com/pre-commit/mirrors-mypy
-    rev: 'v1.18.2'  # Use the sha / tag you want to point at
+      - id: interrogate
+        args: [--verbose, --fail-under=80]
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
     hooks:
-    -   id: mypy
+      - id: mypy
         args: [--ignore-missing-imports]

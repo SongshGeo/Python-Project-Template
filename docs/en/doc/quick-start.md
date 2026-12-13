@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-[English](quick-start.md) | [中文](https://songshgeo.github.io/project_template/zh/doc/quick-start/)
+[English](quick-start.md) | [中文](https://songshgeo.github.io/Python-Project-Template/zh/doc/quick-start/)
 
 A step-by-step guide to get productive with this Python project template.
 
@@ -26,7 +26,7 @@ uv --version
 
 ```bash
 # Clone the template
-git clone https://github.com/SongshGeo/project_template.git my-project
+git clone https://github.com/SongshGeo/Python-Project-Template.git my-project
 cd my-project
 
 # Optional: reset git history
@@ -38,19 +38,22 @@ git init
 
 ```bash
 make configure-project
-# or run directly
-python scripts/configure_project.py
+# or run directly (non-interactive)
+uv run python scripts/configure_project.py --name my-awesome-project \
+    --description "An awesome Python project"
 ```
 
-The script asks for:
+Without `--name`/`--description` the script asks for:
 - **Project name** (e.g., `my-awesome-project`)
 - **Project description** (e.g., `An awesome Python project`)
 
 What it does:
-1. Update `pyproject.toml` `[project]`
-2. Update `.github/workflows/release-please.yml`
-3. Create `README.md`
-4. Clear `CHANGELOG.md`
+1. Update `name` and `description` in `pyproject.toml` `[project]`
+2. Rewrite `README.md`
+3. Clear `CHANGELOG.md`
+4. Reset the version to `0.1.0` in `pyproject.toml` and `.release-please-manifest.json`
+5. Rename the package directory `src/songshgeo/` → `src/<import_name>/`
+   (e.g. `my-awesome-project` → `src/my_awesome_project/`)
 
 Example output:
 
@@ -58,7 +61,9 @@ Example output:
 Project name: my-awesome-project
 Project description: An awesome Python project
 ✓ Updated pyproject.toml
-✓ Updated .github/workflows/release-please.yml
+✓ Reset version to 0.1.0 in pyproject.toml
+✓ Reset version to 0.1.0 in .release-please-manifest.json
+✓ Renamed src/songshgeo to src/my_awesome_project
 
 ✨ Project configuration completed!
 ```
@@ -71,7 +76,7 @@ driven by a skill instead of running the commands by hand:
 1. Create your project from this template and open it in Claude Code.
 2. Run the `setup-project` skill. It will:
    - configure the project name and description;
-   - install dependencies with `uv sync --all-extras`;
+   - install dependencies with `uv sync`;
    - install the pre-commit hooks;
    - run `npx skills@latest add SongshGeo/skills` to install the recommended
      external skills;
@@ -82,24 +87,25 @@ Already have an older project generated from this template? Run the
 `upgrade-project` skill to migrate it to the new uv-only + Claude Code workflow.
 
 !!! tip "Collaboration context hub"
-    The root `CLAUDE.md` (authoritative coding standards and skill index) and the
-    top-level `memory-bank/` are the shared context hub for working with Claude Code.
+    The root `AGENTS.md` (coding standards, shared by all agents), `CLAUDE.md`
+    (imports it and indexes the Claude skills) and the top-level `memory-bank/`
+    are the shared context hub for working with AI agents.
 
 ## Step 4: Install dependencies
 
 ```bash
-# All extras (dev + docs)
-uv sync --all-extras
+# Runtime + dev group (default)
+uv sync
 
-# Dev only
-uv sync --dev
+# Also install the docs group
+uv sync --all-groups
 ```
 
 ## Step 5: Set up Git hooks
 
 ```bash
-pre-commit install
-pre-commit run --all-files
+uv run pre-commit install
+uv run pre-commit run --all-files
 ```
 
 ## Step 6: Verify setup
@@ -123,7 +129,7 @@ make report
 ### Project layout
 
 ```
-src/
+src/my_awesome_project/   # renamed from src/songshgeo/
 ├── core/          # Core logic
 └── api/           # API layer
 tests/
@@ -146,7 +152,7 @@ uv run pytest
 
 ### Add new features
 
-1. Add code under `src/`
+1. Add code under `src/<import_name>/`
 2. Add matching tests under `tests/`
 3. Run tests
 
@@ -156,7 +162,8 @@ Example test:
 # tests/test_my_module.py
 def test_my_function():
     """Test my function."""
-    from src.my_module import my_function
+    from my_awesome_project.my_module import my_function
+
     assert my_function() == expected_value
 ```
 
@@ -164,17 +171,17 @@ def test_my_function():
 
 ```bash
 uv add numpy pandas                # runtime deps
-uv add --optional dev pytest-cov   # dev deps
-uv add --optional docs mkdocs      # docs deps
+uv add --dev pytest-cov            # dev group
+uv add --group docs mkdocs         # docs group
 ```
 
 ### Run code
 
 ```bash
-uv run python src/your_script.py
+uv run python -m my_awesome_project.main
 
 # Or activate virtual env
-uv shell
+source .venv/bin/activate
 ```
 
 ## Step 8: Code quality
@@ -190,20 +197,19 @@ make tox-list                 # list envs
 ### Automated checks
 
 ```bash
-pre-commit run --all-files
-pre-commit run black --all-files
-pre-commit run flake8 --all-files
-pre-commit run interrogate --all-files
+uv run pre-commit run --all-files
+uv run pre-commit run ruff-check --all-files
+uv run pre-commit run ruff-format --all-files
+uv run pre-commit run interrogate --all-files
 ```
 
 ### Manual tools
 
 ```bash
-black .
-ruff format .
-flake8 src/
-mypy src/
-interrogate src/
+uv run ruff check --fix .
+uv run ruff format .
+uv run pre-commit run mypy --all-files
+uv run interrogate src/
 ```
 
 ## Next steps
@@ -222,10 +228,10 @@ environments, dependencies, and packaging in a single tool.
 ### Where is the virtualenv?
 uv creates `.venv` by default.
 
-Check paths:
+Check which interpreter it uses:
 
 ```bash
-uv info
+uv run python -c "import sys; print(sys.executable)"
 ```
 
 ### Add more Python versions?
@@ -239,8 +245,8 @@ envlist = py310, py311, py312, py313
 ### Generate docs?
 
 ```bash
-uv run mkdocs serve
-uv run mkdocs build
+make docs          # uv run --group docs mkdocs serve
+make docs-build    # builds en + zh
 ```
 
 Docs output to `site/`.

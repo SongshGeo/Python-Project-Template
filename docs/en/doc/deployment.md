@@ -1,6 +1,6 @@
 # Deployment Guide
 
-[English](deployment.md) | [中文](https://songshgeo.github.io/project_template/zh/doc/deployment/)
+[English](deployment.md) | [中文](https://songshgeo.github.io/Python-Project-Template/zh/doc/deployment/)
 
 How to build, test, and ship the project.
 
@@ -9,7 +9,8 @@ How to build, test, and ship the project.
 ### Install dependencies
 
 ```bash
-uv sync --all-extras
+uv sync                 # runtime + dev group
+uv sync --all-groups    # also the docs group
 ```
 
 ### Run tests
@@ -23,13 +24,10 @@ make report         # allure report
 ### Code quality
 
 ```bash
-pre-commit run --all-files
-black src/ tests/
-ruff format src/ tests/
-ruff check src/
-flake8 src/
-mypy src/
-interrogate src/
+uv run pre-commit run --all-files   # ruff, interrogate, mypy, file checks
+uv run ruff format .
+uv run ruff check .
+uv run interrogate src/
 ```
 
 ## Build Packages
@@ -43,8 +41,7 @@ ls dist/
 
 ```bash
 tar -tzf dist/*.tar.gz
-pip install dist/*.whl
-python -c "import your_package"
+uv run --isolated --no-project --with dist/*.whl python -c "import my_project"
 ```
 
 ## Versioning
@@ -52,11 +49,12 @@ python -c "import your_package"
 ### Automated (recommended)
 
 Using [release-please](https://github.com/googleapis/release-please):
-1. Commit to `main`
-2. Release PR auto-created
-3. Merge → GitHub release
+1. Commit to `main`/`master` (Conventional Commits drive the version bump)
+2. Release PR auto-created (`googleapis/release-please-action@v5`)
+3. Merge → GitHub release + tag
 
-Config: `release-please-config.json`
+Config: `release-please-config.json`; current version: `.release-please-manifest.json`.
+Don't hand-edit `CHANGELOG.md` or the version when using this flow.
 
 ### Manual
 
@@ -64,7 +62,8 @@ Config: `release-please-config.json`
 # Update pyproject.toml version
 # version = "1.2.0"
 
-git add pyproject.toml CHANGELOG.md
+# keep .release-please-manifest.json in sync
+git add pyproject.toml .release-please-manifest.json CHANGELOG.md
 git commit -m "chore: bump version to 1.2.0"
 git tag -a v1.2.0 -m "Release version 1.2.0"
 git push origin main --tags
@@ -75,9 +74,13 @@ git push origin main --tags
 ### Set token
 1. Create token in PyPI
 2. Add to GitHub Secrets: `PYPI_TOKEN`
+3. Set the repository variable `PUBLISH_TO_PYPI` to `"true"`
+   (Settings → Secrets and variables → Actions → Variables)
 
 ### Automatic publish
-Triggered by `.github/workflows/release-please.yml` when a release is created.
+Triggered by `.github/workflows/release-please.yml` when a release is created,
+and only if `PUBLISH_TO_PYPI` is `"true"`. The job runs `uv build` and
+`uv publish` with `UV_PUBLISH_TOKEN` set from `PYPI_TOKEN`.
 
 ### Manual publish
 
@@ -90,19 +93,18 @@ uv publish --publish-url https://test.pypi.org/legacy/   # TestPyPI
 
 #### twine
 ```bash
-pip install twine
-twine upload dist/*
-twine upload --repository testpypi dist/*
+uvx twine upload dist/*
+uvx twine upload --repository testpypi dist/*
 ```
 
 ## Compatibility Testing
 
 ### tox
 ```bash
-tox                     # py3.10-3.13
-tox -e py311            # single env
-tox -p                  # parallel
-tox --notest            # skip env install
+make tox                # or: uv run tox (py3.10-3.13)
+uv run tox -e py311     # single env
+uv run tox -p           # parallel
+uv run tox --notest     # create envs only, skip tests
 ```
 
 ### CI example
@@ -119,18 +121,18 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.10', '3.11', '3.12', '3.13']
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+          enable-cache: true
       - name: Install dependencies
-        run: uv sync --all-extras
+        run: uv sync --locked
       - name: Run tests
         run: uv run pytest
       - name: Run checks
-        run: pre-commit run --all-files
+        run: uv run pre-commit run --all-files
 ```
 
 ## Container Deployment
@@ -140,11 +142,11 @@ jobs:
 ```dockerfile
 FROM python:3.11-slim
 WORKDIR /app
-RUN pip install uv
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock README.md ./
 COPY src/ ./src/
-CMD ["uv", "run", "python", "-m", "src.main"]
+RUN uv sync --locked --no-dev
+CMD ["uv", "run", "python", "-m", "my_project.main"]
 ```
 
 Build and run:
@@ -156,71 +158,93 @@ docker run -p 8000:8000 myapp:latest
 
 ## CI/CD
 
-### Test workflow (example)
+The template ships three workflows in `.github/workflows/`: `ci.yml` (tests and
+checks), `docs.yml` (GitHub Pages) and `release-please.yml` (releases, opt-in PyPI).
+
+### Test workflow (`ci.yml`, abridged)
 
 ```yaml
-name: Test
+name: CI
 on:
   push:
-    branches: [main, dev]
+    branches: [main, master, dev]
   pull_request:
-    branches: [main]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pre-commit run --all-files --show-diff-on-failure
+
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ['3.10', '3.11', '3.12', '3.13']
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
-      - name: Install dependencies
-        run: uv sync --all-extras
-      - name: Run tests
-        run: uv run pytest
-      - name: Upload coverage
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./coverage.xml
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest
 ```
 
 ### Docs deployment (example)
 
 ```bash
-uv run mkdocs serve      # preview
-uv run mkdocs build      # build
-uv run mike deploy 3.10 -p
+make docs                # preview (uv run --group docs mkdocs serve)
+make docs-build          # build en (site root) + zh (site/zh/)
+uv run --group docs mike deploy 3.10 -p
 ```
 
-GitHub Pages workflow sample:
+GitHub Pages workflow (`docs.yml`, abridged; runs on pushes to `master`/`main`
+that touch the docs and publishes to
+<https://songshgeo.github.io/Python-Project-Template/>):
 
 ```yaml
 name: Deploy Docs
 on:
   push:
-    branches: [main]
+    branches: [main, master]
+    paths: ["docs/**", "mkdocs.*.yml", "src/**", "pyproject.toml", "uv.lock"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v3
-      - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
-      - name: Install dependencies
-        run: uv sync --extras docs
-      - name: Build docs
-        run: uv run mkdocs build
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --group docs
+      - name: Build docs (en at root, zh under /zh/)
+        run: |
+          uv run --group docs mkdocs build --strict -f mkdocs.en.yml
+          uv run --group docs mkdocs build --strict -f mkdocs.zh.yml
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+      - id: deployment
+        uses: actions/deploy-pages@v5
 ```
 
 ## Environment Checklist
@@ -258,7 +282,9 @@ Health check example:
 
 ```python
 from flask import Flask
+
 app = Flask(__name__)
+
 
 @app.route("/health")
 def health_check():
@@ -271,13 +297,14 @@ def health_check():
 ### Build failed?
 - Check Python version
 - Verify dependency compatibility
-- Run `uv sync --all-extras`
+- Run `uv sync --locked` (or `uv sync --all-groups`)
 - Inspect logs
 
 ### Coverage too low?
 
 ```bash
-pytest --cov=src --cov-report=html
+uv add --dev pytest-cov    # not a dev dependency by default
+uv run pytest --cov=my_project --cov-report=html
 open htmlcov/index.html
 ```
 

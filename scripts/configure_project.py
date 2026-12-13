@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 Project configuration script with gettext-based internationalization.
 
 This script initializes a Python project by updating pyproject metadata,
-GitHub workflow placeholders, README, and CHANGELOG. Prompts are localized
+README, and CHANGELOG. Prompts are localized
 using gettext with English as the default language.
 
 Usage:
@@ -21,7 +20,9 @@ Examples:
 
 import argparse
 import gettext
+import json
 import os
+import re
 from pathlib import Path
 
 import questionary
@@ -29,6 +30,9 @@ import questionary
 LOCALE_DIR = Path(__file__).parent / "locales"
 DEFAULT_LANG = "en"
 SUPPORTED_LANGS = {"en", "zh"}
+INITIAL_VERSION = "0.1.0"
+TEMPLATE_PACKAGE = "songshgeo"
+RELEASE_MANIFEST = ".release-please-manifest.json"
 
 
 def get_translator() -> gettext.NullTranslations:
@@ -65,9 +69,9 @@ def configure_files(project_name: str, project_description: str) -> None:
     """
     Configure project information in configuration files.
 
-    This function updates the project name and description in various
-    configuration files including pyproject.toml ([project] section) and
-    GitHub workflow files.
+    This function updates the project name and description in the
+    ``[project]`` section of pyproject.toml. release-please reads the package
+    name from there, so no workflow file needs patching.
 
     Args:
         project_name: The name of the project to set
@@ -76,37 +80,15 @@ def configure_files(project_name: str, project_description: str) -> None:
     Example:
         >>> configure_files("my-awesome-project", "An awesome Python project")
         ✓ Updated pyproject.toml
-        ✓ Updated .github/workflows/release-please.yml
     """
-    # Configuration paths
     files_to_update = {
         "pyproject.toml": [
             ('name = "songshgeo"', 'name = "' + project_name + '"'),
             ('description = "Template"', 'description = "' + project_description + '"'),
         ],
-        ".github/workflows/release-please.yml": [
-            ("${project_name}", project_name),
-        ],
     }
 
-    # Special handling for pyproject.toml
-    pyproject_path = Path("pyproject.toml")
-    if pyproject_path.exists():
-        content = pyproject_path.read_text(encoding="utf-8")
-
-        # Update [project] name and description
-        content = content.replace('name = "songshgeo"', 'name = "' + project_name + '"')
-        content = content.replace(
-            'description = "Template"', 'description = "' + project_description + '"'
-        )
-
-        pyproject_path.write_text(content, encoding="utf-8")
-        print(_("✓ Updated pyproject.toml"))
-
-    # pyproject.toml is handled above
     for file_path, replacements in files_to_update.items():
-        if file_path == "pyproject.toml":
-            continue
         path = Path(file_path)
         if path.exists():
             content = path.read_text(encoding="utf-8")
@@ -140,6 +122,96 @@ def setup_description_files(title: str, description: str) -> None:
     )
 
 
+def import_name(project_name: str) -> str:
+    """
+    Convert a distribution name into the package's import name.
+
+    Runs of ``-``, ``_`` and ``.`` collapse to one underscore and the result is
+    lower-cased, which is the directory name hatchling looks for under ``src/``.
+
+    Args:
+        project_name: The distribution name, e.g. ``"my-project"``.
+
+    Returns:
+        The import name, e.g. ``"my_project"``.
+    """
+    return re.sub(r"[-_.]+", "_", project_name).lower()
+
+
+def rename_package(project_name: str) -> None:
+    """
+    Rename the template package ``src/songshgeo`` to ``src/<import name>``.
+
+    Nothing happens when the names already match, when the template package is
+    missing, or when the target directory already exists (it is never
+    overwritten).
+
+    Args:
+        project_name: The distribution name of the new project.
+
+    Example:
+        >>> rename_package("my-project")
+        ✓ Renamed src/songshgeo to src/my_project
+    """
+    target_name = import_name(project_name)
+    source = Path("src") / TEMPLATE_PACKAGE
+    target = Path("src") / target_name
+    if target_name == TEMPLATE_PACKAGE or not source.is_dir():
+        return
+    if target.exists():
+        print(_("! Warning: {path} already exists, not renaming").format(path=target))
+        return
+    source.rename(target)
+    print(_("✓ Renamed {old} to {new}").format(old=source, new=target))
+
+
+def reset_version(version: str = INITIAL_VERSION) -> None:
+    """
+    Reset the project version for a freshly created project.
+
+    The template ships with its own release history. A new project starts
+    over, so the ``[project]`` version in pyproject.toml and the root entry of
+    the release-please manifest are both set to ``version``. Missing files are
+    skipped.
+
+    Args:
+        version: The version the new project starts from.
+
+    Example:
+        >>> reset_version()
+        ✓ Reset version to 0.1.0 in pyproject.toml
+        ✓ Reset version to 0.1.0 in .release-please-manifest.json
+    """
+    pyproject_path = Path("pyproject.toml")
+    if pyproject_path.exists():
+        content = pyproject_path.read_text(encoding="utf-8")
+        # The first top-level ``version = "..."`` line is the [project] one.
+        content = re.sub(
+            r'^version = "[^"]*"',
+            f'version = "{version}"',
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        pyproject_path.write_text(content, encoding="utf-8")
+        print(
+            _("✓ Reset version to {version} in {path}").format(
+                version=version, path="pyproject.toml"
+            )
+        )
+
+    manifest_path = Path(RELEASE_MANIFEST)
+    if manifest_path.exists():
+        manifest_path.write_text(
+            json.dumps({".": version}, indent=2) + "\n", encoding="utf-8"
+        )
+        print(
+            _("✓ Reset version to {version} in {path}").format(
+                version=version, path=RELEASE_MANIFEST
+            )
+        )
+
+
 def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
     """
     Parse command-line arguments for the configuration script.
@@ -169,15 +241,15 @@ def main(argv: "list[str] | None" = None) -> None:
     Flow:
         1. Resolve project name and description (from args or prompts)
         2. Update the [project] section of pyproject.toml
-        3. Update GitHub workflow files
-        4. Create/update README.md
-        5. Clear CHANGELOG.md
+        3. Create/update README.md
+        4. Clear CHANGELOG.md
+        5. Reset the version to ``INITIAL_VERSION``
+        6. Rename ``src/songshgeo`` to ``src/<import name>``
 
     Example:
         $ python scripts/configure_project.py --name my-project \\
             --description "A sample project"
         ✓ Updated pyproject.toml
-        ✓ Updated .github/workflows/release-please.yml
         ✨ Project configuration completed!
     """
     args = parse_args(argv)
@@ -205,6 +277,8 @@ def main(argv: "list[str] | None" = None) -> None:
 
     configure_files(project_name, project_description)
     setup_description_files(project_name, project_description)
+    reset_version()
+    rename_package(project_name)
     print(_("\n✨ Project configuration completed!"))
 
 

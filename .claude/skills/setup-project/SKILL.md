@@ -25,14 +25,16 @@ Run the config script with the collected values:
 uv run python scripts/configure_project.py --name "<name>" --description "<description>"
 ```
 
-This updates `[project]` in `pyproject.toml`, fills the `${project_name}`
-placeholder in `.github/workflows/release-please.yml`, rewrites `README.md`, and
-clears `CHANGELOG.md`.
+This updates `[project]` in `pyproject.toml`, rewrites `README.md`, clears
+`CHANGELOG.md`, resets the version to `0.1.0` in `pyproject.toml` and
+`.release-please-manifest.json`, and renames `src/songshgeo/` to
+`src/<import_name>/` (e.g. `my-project` → `src/my_project/`). release-please takes the package name from
+`pyproject.toml`.
 
 ## 3. Install dependencies
 
 ```bash
-uv sync --all-extras
+uv sync --all-groups
 ```
 
 (or `make setup` for the guided make path). uv is required — if it is missing,
@@ -85,5 +87,5 @@ immediate next steps. Keep `tech-stack.md` (already populated) accurate.
 make test
 ```
 
-Summarize what was configured and point the user at `CLAUDE.md` and the
+Summarize what was configured and point the user at `AGENTS.md` / `CLAUDE.md` and the
 memory-bank workflow for ongoing collaboration.

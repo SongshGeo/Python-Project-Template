@@ -17,7 +17,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ```bash
 # 克隆此模板
-git clone https://github.com/SongshGeo/project_template.git my-project
+git clone https://github.com/SongshGeo/Python-Project-Template.git my-project
 cd my-project
 
 # 初始化项目（配置项目名称和描述）
@@ -26,13 +26,14 @@ make setup
 # 手动配置项目（可选，如果 make setup 没有运行）
 make configure-project
 
-# 或直接运行（需要先安装依赖）
-python scripts/configure_project.py
+# 或直接运行（uv 会自动安装 dev 依赖组）
+uv run python scripts/configure_project.py --name my-project --description "..."
 ```
 
 **配置脚本功能：**
-- 更新 `pyproject.toml` 中的 `[project]` 段
-- 更新 GitHub workflow 配置
+- 更新 `pyproject.toml` 中 `[project]` 的名称和描述
+- 将包目录 `src/songshgeo/` 重命名为 `src/<导入名>/`（`my-project` → `my_project`）
+- 将版本重置为 `0.1.0`（`pyproject.toml` 与 `.release-please-manifest.json`）
 - 创建/更新 `README.md`
 - 清空 `CHANGELOG.md`
 
@@ -45,7 +46,8 @@ python scripts/configure_project.py
 如果只想安装依赖而不配置项目：
 
 ```bash
-uv sync --all-extras
+uv sync               # 运行时依赖 + dev 依赖组
+uv sync --all-groups  # 同时安装 docs 依赖组
 ```
 
 ### 3. 开发
@@ -58,7 +60,7 @@ make test
 make report
 
 # 运行 pre-commit 检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 ## 配合 Claude Code 使用
@@ -71,19 +73,20 @@ pre-commit run --all-files
    skill、并初始化共享的 memory bank。
 3. 对于用旧版模板创建的**存量项目**，改用 **`upgrade-project`** skill（幂等迁移）。
 
-编码规范与 skill 索引见 [`CLAUDE.md`](CLAUDE.md)；plan → architect → progress 的
-持久上下文位于 [`memory-bank/`](memory-bank/)；外部 skill 清单见
-[`.claude/recommended-skills.md`](.claude/recommended-skills.md)。Cursor 用户通过
-`.cursor/rules/` 共享同一份 `memory-bank/`。
+编码规范统一写在 [`AGENTS.md`](AGENTS.md)，Claude Code（经由
+[`CLAUDE.md`](CLAUDE.md) 引入，skill 索引也在其中）、Cursor 及其他 agent 共用这一份；
+plan → architect → progress 的持久上下文位于 [`memory-bank/`](memory-bank/)；外部
+skill 清单见 [`.claude/recommended-skills.md`](.claude/recommended-skills.md)。
 
 ## 项目结构
 
 ```shell
 .
-├── src/                    # 源代码目录
-│   ├── api/                # API 相关
-│   ├── core/               # 核心功能
-│   └── __init__.py
+├── src/
+│   └── songshgeo/          # 包目录（初始化时重命名为项目导入名）
+│       ├── api/            # API 相关
+│       ├── core/           # 核心功能
+│       └── __init__.py
 ├── tests/                  # 测试目录
 │   ├── conftest.py        # pytest 配置
 │   └── helper.py          # 测试辅助函数
@@ -94,8 +97,10 @@ pre-commit run --all-files
 ├── examples/               # 示例代码
 ├── scripts/                # 工具脚本
 │   └── configure_project.py
-├── pyproject.toml          # 项目配置（uv, PEP 621）
-├── tox.ini                 # 多版本 Python 测试配置
+├── pyproject.toml          # 项目配置（uv、PEP 621/735、ruff）
+├── uv.lock                 # 锁定的依赖版本（纳入版本控制）
+├── tox.ini                 # 多版本 Python 测试配置（tox-uv）
+├── AGENTS.md               # AI agent 规范（CLAUDE.md 引入它）
 ├── makefile                # Make 命令快捷方式
 └── README.md               # 本文件
 ```
@@ -113,15 +118,12 @@ pre-commit run --all-files
 9. 使用 `interrogate` 检查文档覆盖率
 10. 使用 `jupyter` 进行数据分析
 11. 使用 `snakeviz` 进行性能分析
-12. 使用 `isort` 进行代码格式化
-13. 使用 `flake8` 进行代码检查
-14. 使用 `ruff` 进行文档检查
-15. 使用 `black` 进行代码格式化
-16. 使用 `mypy` 进行类型检查
-17. 使用 `coverage` 进行测试覆盖率分析
-18. 使用 `tox` 进行多 Python 版本（3.10-3.13）兼容性测试
-19. 使用 `release-please` 进行版本管理
-20. 使用 `mkdocs-material` 生成美观的文档
+12. 使用 `ruff` 进行代码检查、import 排序与格式化
+13. 使用 `mypy` 进行类型检查
+14. 使用 `tox`（tox-uv）进行多 Python 版本（3.10-3.13）兼容性测试
+15. 使用 GitHub Actions CI：pre-commit 检查 + 3.10-3.13 测试
+16. 使用 `release-please` 进行版本管理（PyPI 发布需显式开启）
+17. 使用 `mkdocs-material` 生成美观的文档
 
 ## 常见命令
 
@@ -131,7 +133,7 @@ pre-commit run --all-files
 # 安装所有依赖
 make setup
 
-# 运行测试（自动适配包管理器）
+# 运行测试
 make test
 
 # 运行多版本测试（Python 3.10-3.13）
@@ -152,8 +154,8 @@ make docs
 ### 使用 uv（推荐）
 
 ```bash
-# 安装依赖
-uv sync --all-extras
+# 安装依赖（运行时 + dev 依赖组；加 --all-groups 安装 docs 组）
+uv sync
 
 # 运行测试
 uv run pytest
@@ -164,23 +166,23 @@ uv run python your_script.py
 # 添加新依赖
 uv add package-name
 
-# 添加开发依赖
-uv add --optional dev package-name
+# 添加开发依赖（PEP 735 依赖组）
+uv add --dev package-name
 ```
 
 ### 代码质量
 
 ```bash
 # 安装 pre-commit hooks
-pre-commit install
+uv run pre-commit install
 
 # 手动运行所有检查
-pre-commit run --all-files
+uv run pre-commit run --all-files
 
 # 运行特定检查
-pre-commit run flake8 --all-files
-pre-commit run black --all-files
-pre-commit run interrogate --all-files  # 检查文档覆盖率
+uv run ruff check --fix .                      # 代码检查（含 import 排序）
+uv run ruff format .                           # 格式化
+uv run pre-commit run interrogate --all-files  # 检查文档覆盖率
 ```
 
 ### 多 Python 版本测试
@@ -196,16 +198,16 @@ make tox-e pyversion=py311
 make tox-list
 
 # 直接使用 tox 命令
-tox                  # 测试所有版本
-tox -e py311         # 测试 Python 3.11
-tox list              # 查看环境列表
-tox -p                # 并行运行
+uv run tox           # 测试所有版本
+uv run tox -e py311  # 测试 Python 3.11
+uv run tox list      # 查看环境列表
+uv run tox -p        # 并行运行
 ```
 
 ## 文档
 
 !!! info "在线文档"
-    访问 [在线文档网站](https://songshgeo.github.io/project_template/) 查看完整的文档和教程。
+    访问 [在线文档网站](https://songshgeo.github.io/Python-Project-Template/) 查看完整的文档和教程。
 
 ### 本地查看文档
 
@@ -214,7 +216,7 @@ tox -p                # 并行运行
 make docs
 
 # 或手动运行
-uv run mkdocs serve
+uv run --group docs mkdocs serve
 ```
 
 访问 `http://127.0.0.1:8000` 查看文档。
@@ -222,22 +224,24 @@ uv run mkdocs serve
 ### 构建文档
 
 ```bash
-# 构建静态文档站点
+# 构建静态文档站点（英文 -> site/，中文 -> site/zh/）
 make docs-build
-
-# 或手动运行
-uv run mkdocs build
 ```
 
 ### 部署文档到 GitHub Pages
 
 文档通过 GitHub Actions 自动部署：
 
-1. 推送代码到 `main` 分支
-2. GitHub Actions 自动触发构建
+1. 推送文档相关改动到 `master` 分支
+2. GitHub Actions 自动构建中英文两套站点
 3. 文档部署到 GitHub Pages
 
-**访问地址：** `https://songshgeo.github.io/project_template/`
+**访问地址：** `https://songshgeo.github.io/Python-Project-Template/`
+
+### 版本发布
+
+release-please 根据 `master` 上的 Conventional Commits 自动开发版 PR，合并后打 tag。
+如需同时发布到 PyPI，请设置仓库变量 `PUBLISH_TO_PYPI=true` 和密钥 `PYPI_TOKEN`。
 
 ### 文档章节
 
