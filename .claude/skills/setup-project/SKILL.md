@@ -25,9 +25,8 @@ Run the config script with the collected values:
 uv run python scripts/configure_project.py --name "<name>" --description "<description>"
 ```
 
-This updates `[project]` in `pyproject.toml`, fills the `${project_name}`
-placeholder in `.github/workflows/release-please.yml`, rewrites `README.md`, and
-clears `CHANGELOG.md`.
+This updates `[project]` in `pyproject.toml`, rewrites `README.md`, and clears
+`CHANGELOG.md`. release-please takes the package name from `pyproject.toml`.
 
 ## 3. Install dependencies
 

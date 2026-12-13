@@ -4,7 +4,7 @@
 Project configuration script with gettext-based internationalization.
 
 This script initializes a Python project by updating pyproject metadata,
-GitHub workflow placeholders, README, and CHANGELOG. Prompts are localized
+README, and CHANGELOG. Prompts are localized
 using gettext with English as the default language.
 
 Usage:
@@ -65,9 +65,9 @@ def configure_files(project_name: str, project_description: str) -> None:
     """
     Configure project information in configuration files.
 
-    This function updates the project name and description in various
-    configuration files including pyproject.toml ([project] section) and
-    GitHub workflow files.
+    This function updates the project name and description in the
+    ``[project]`` section of pyproject.toml. release-please reads the package
+    name from there, so no workflow file needs patching.
 
     Args:
         project_name: The name of the project to set
@@ -76,37 +76,15 @@ def configure_files(project_name: str, project_description: str) -> None:
     Example:
         >>> configure_files("my-awesome-project", "An awesome Python project")
         ✓ Updated pyproject.toml
-        ✓ Updated .github/workflows/release-please.yml
     """
-    # Configuration paths
     files_to_update = {
         "pyproject.toml": [
             ('name = "songshgeo"', 'name = "' + project_name + '"'),
             ('description = "Template"', 'description = "' + project_description + '"'),
         ],
-        ".github/workflows/release-please.yml": [
-            ("${project_name}", project_name),
-        ],
     }
 
-    # Special handling for pyproject.toml
-    pyproject_path = Path("pyproject.toml")
-    if pyproject_path.exists():
-        content = pyproject_path.read_text(encoding="utf-8")
-
-        # Update [project] name and description
-        content = content.replace('name = "songshgeo"', 'name = "' + project_name + '"')
-        content = content.replace(
-            'description = "Template"', 'description = "' + project_description + '"'
-        )
-
-        pyproject_path.write_text(content, encoding="utf-8")
-        print(_("✓ Updated pyproject.toml"))
-
-    # pyproject.toml is handled above
     for file_path, replacements in files_to_update.items():
-        if file_path == "pyproject.toml":
-            continue
         path = Path(file_path)
         if path.exists():
             content = path.read_text(encoding="utf-8")
@@ -169,15 +147,13 @@ def main(argv: "list[str] | None" = None) -> None:
     Flow:
         1. Resolve project name and description (from args or prompts)
         2. Update the [project] section of pyproject.toml
-        3. Update GitHub workflow files
-        4. Create/update README.md
-        5. Clear CHANGELOG.md
+        3. Create/update README.md
+        4. Clear CHANGELOG.md
 
     Example:
         $ python scripts/configure_project.py --name my-project \\
             --description "A sample project"
         ✓ Updated pyproject.toml
-        ✓ Updated .github/workflows/release-please.yml
         ✨ Project configuration completed!
     """
     args = parse_args(argv)
