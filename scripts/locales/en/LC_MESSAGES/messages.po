@@ -35,8 +35,8 @@ msgstr "Project name:"
 msgid "Project description:"
 msgstr "Project description:"
 
-msgid "\\n✨ Project configuration completed!"
-msgstr "\\n✨ Project configuration completed!"
+msgid "\n✨ Project configuration completed!"
+msgstr "\n✨ Project configuration completed!"
 
 msgid "✓ Reset version to {version} in {path}"
 msgstr "✓ Reset version to {version} in {path}"

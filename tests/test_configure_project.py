@@ -17,6 +17,7 @@ import pytest
 from scripts.configure_project import (
     INITIAL_VERSION,
     configure_files,
+    get_translator,
     main,
     reset_version,
     setup_description_files,
@@ -24,6 +25,25 @@ from scripts.configure_project import (
 
 if TYPE_CHECKING:
     from _pytest.monkeypatch import MonkeyPatch
+
+
+class TestTranslations:
+    """Test the gettext catalogs shipped with the setup script."""
+
+    @pytest.mark.parametrize(
+        ("msgid", "expected"),
+        [
+            ("Project name:", "项目名称:"),
+            ("\n✨ Project configuration completed!", "\n✨ 项目配置已完成!"),
+        ],
+    )
+    def test_chinese_catalog_is_loaded(
+        self, monkeypatch: "MonkeyPatch", msgid: str, expected: str
+    ) -> None:
+        """With a Chinese locale the compiled zh catalog translates prompts."""
+        monkeypatch.setenv("LANGUAGE", "zh_CN.UTF-8")
+
+        assert get_translator().gettext(msgid) == expected
 
 
 class TestConfigureFiles:

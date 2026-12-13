@@ -51,9 +51,10 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 
-# Translations
+# Translations (compiled catalogs for the setup script are committed)
 *.mo
 *.pot
+!scripts/locales/**/*.mo
 
 # Django stuff:
 *.log
