@@ -58,10 +58,17 @@ implementation plans live in `memory-bank/plans/`.
 
 ## Workflow playbooks
 
-Step-by-step playbooks live in `.claude/skills/<name>/SKILL.md` (Claude Code
+Step-by-step playbooks live in `.claude/skills/<name>/SKILL.md`. Claude Code
 loads them as skills; other agents can read and follow them as plain
-documents): `setup-project`, `upgrade-project`, `update-memory-bank`,
-`quality-check`, `commit`.
+documents.
+
+- `setup-project` — turn a fresh copy of the template into a project: name,
+  description, dependencies, pre-commit, external skills, memory bank.
+- `upgrade-project` — idempotently bring a repo made from an older version of
+  the template up to date, without touching its configured metadata.
+- `update-memory-bank` — bring `memory-bank/` back in line with the code.
+- `quality-check` — tests, pre-commit, docstring coverage, optionally tox.
+- `commit` — stage deliberately and write a Conventional Commit.
 
 ## Common commands
 

@@ -5,7 +5,8 @@ description = "Template"
 authors = [
     {name = "SongshGeo", email = "songshgeo@gmail.com"}
 ]
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = []
@@ -21,9 +22,7 @@ dev = [
     "allure-pytest>=2.13.0",
     "ipykernel>=6.21.2",
     "nbstripout>=0.6.1",
-    "pre-commit-hooks>=4.4.0",
     "snakeviz>=2.2.0",
-    "pytest-mpl>=0.17.0",
     "questionary>=2.0,<3.0",
     "interrogate>=1.7.0",
     "tox-uv>=1.29.0",

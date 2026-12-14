@@ -31,19 +31,35 @@ This updates `[project]` in `pyproject.toml` and the site name in
 `.release-please-manifest.json`, renames `src/songshgeo/` to
 `src/<import_name>/` (e.g. `my-project` → `src/my_project/`), and deletes the
 template-only files: the showcase site `template-site/`, its workflow, and
-`.github/FUNDING.yml`. Remind the user to put their name in `LICENSE`. release-please takes the package name from
-`pyproject.toml`.
+`.github/FUNDING.yml`. It also sets the author in `pyproject.toml` and the
+`LICENSE` copyright line from `git config user.name/user.email`; pass
+`--author "<name>" --email "<email>"` to override. release-please takes the
+package name from `pyproject.toml`.
 
-## 3. Install dependencies
+## 3. Offer to reset git history
+
+Ask whether the user wants a clean history for their new project. A repository
+made with GitHub's "Use this template" already has one, so this is mainly for a
+plain `git clone`. Only if they say yes:
+
+```bash
+rm -rf .git && git init && git add -A && git commit -m "chore: initial commit from template"
+```
+
+Never reset history without explicit confirmation. Do this before step 5:
+resetting deletes `.git/hooks`, including the pre-commit hook.
+
+## 4. Install dependencies
 
 ```bash
 uv sync --all-groups
 ```
 
-(or `make setup` for the guided make path). uv is required — if it is missing,
-point the user at `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+uv is required — if it is missing, point the user at
+`curl -LsSf https://astral.sh/uv/install.sh | sh`. (Do not use `make setup`
+here: it runs the configuration wizard again, which step 2 already did.)
 
-## 4. Set up pre-commit
+## 5. Set up pre-commit
 
 ```bash
 uv run pre-commit install
@@ -51,17 +67,6 @@ uv run pre-commit run --all-files
 ```
 
 Report any hook failures; offer to fix them.
-
-## 5. Offer to reset git history
-
-Ask whether the user wants a clean history for their new project. Only if they
-say yes:
-
-```bash
-rm -rf .git && git init && git add -A && git commit -m "chore: initial commit from template"
-```
-
-Never reset history without explicit confirmation.
 
 ## 6. Install the recommended external skills
 

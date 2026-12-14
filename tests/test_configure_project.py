@@ -9,7 +9,7 @@
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -23,6 +23,7 @@ from scripts.configure_project import (
     remove_template_files,
     rename_package,
     reset_version,
+    set_author,
     setup_description_files,
 )
 
@@ -131,6 +132,51 @@ class TestConfigureFilesOnDisk:
         )
         assert (tmp_path / "zensical.toml").read_text(encoding="utf-8") == (
             'site_name = "my-project"\nsite_description = "Does things"\n'
+        )
+
+
+class TestSetAuthor:
+    """Test set_author function."""
+
+    def test_replaces_template_author_and_license_holder(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """The new author owns the package metadata and the copyright."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "pyproject.toml").write_text(
+            '[project]\nname = "x"\nauthors = [\n'
+            '    {name = "SongshGeo", email = "songshgeo@gmail.com"}\n]\n',
+            encoding="utf-8",
+        )
+        (tmp_path / "LICENSE").write_text(
+            "MIT License\n\nCopyright (c) 2021 Shuang Song\n\nPermission ...\n",
+            encoding="utf-8",
+        )
+
+        set_author("Ada Lovelace", "ada@example.org", year=2027)
+
+        assert (tmp_path / "pyproject.toml").read_text(encoding="utf-8") == (
+            '[project]\nname = "x"\nauthors = [\n'
+            '    {name = "Ada Lovelace", email = "ada@example.org"}\n]\n'
+        )
+        assert (tmp_path / "LICENSE").read_text(encoding="utf-8") == (
+            "MIT License\n\nCopyright (c) 2027 Ada Lovelace\n\nPermission ...\n"
+        )
+
+    def test_without_email_keeps_only_the_name(
+        self, tmp_path: Path, monkeypatch: "MonkeyPatch"
+    ) -> None:
+        """An empty email is left out instead of written as an empty string."""
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "pyproject.toml").write_text(
+            'authors = [\n    {name = "SongshGeo", email = "songshgeo@gmail.com"}\n]\n',
+            encoding="utf-8",
+        )
+
+        set_author("Ada Lovelace", "", year=2027)
+
+        assert (tmp_path / "pyproject.toml").read_text(encoding="utf-8") == (
+            'authors = [\n    {name = "Ada Lovelace"}\n]\n'
         )
 
 
@@ -271,6 +317,7 @@ class TestRenamePackage:
 class TestMain:
     """Test main function."""
 
+    @patch("scripts.configure_project.set_author")
     @patch("scripts.configure_project.remove_template_files")
     @patch("scripts.configure_project.rename_package")
     @patch("scripts.configure_project.reset_version")
@@ -287,6 +334,7 @@ class TestMain:
         mock_reset,
         mock_rename,
         mock_remove,
+        mock_author,
     ):
         """Test that main function calls all required functions."""
         # Setup
@@ -302,6 +350,7 @@ class TestMain:
         mock_rename.assert_called_once_with("test-project")
         mock_remove.assert_called_once()
 
+    @patch("scripts.configure_project.set_author")
     @patch("scripts.configure_project.remove_template_files")
     @patch("scripts.configure_project.rename_package")
     @patch("scripts.configure_project.reset_version")
@@ -318,6 +367,7 @@ class TestMain:
         mock_reset,
         mock_rename,
         mock_remove,
+        mock_author,
     ):
         """Test that --name/--description skip the interactive prompts."""
         # Run - both args supplied -> non-interactive
@@ -329,6 +379,72 @@ class TestMain:
         mock_rename.assert_called_once_with("my-project")
         mock_remove.assert_called_once()
         mock_questionary.text.assert_not_called()
+
+    @patch("scripts.configure_project.set_author")
+    @patch("scripts.configure_project.remove_template_files")
+    @patch("scripts.configure_project.rename_package")
+    @patch("scripts.configure_project.reset_version")
+    @patch("scripts.configure_project.setup_description_files")
+    @patch("scripts.configure_project.configure_files")
+    @patch("scripts.configure_project.print")
+    def test_author_from_arguments(
+        self,
+        mock_print: MagicMock,
+        mock_configure: MagicMock,
+        mock_setup: MagicMock,
+        mock_reset: MagicMock,
+        mock_rename: MagicMock,
+        mock_remove: MagicMock,
+        mock_author: MagicMock,
+    ) -> None:
+        """--author/--email become the project's author."""
+        main(
+            argv=[
+                "--name",
+                "p",
+                "--description",
+                "d",
+                "--author",
+                "Ada Lovelace",
+                "--email",
+                "ada@example.org",
+            ]
+        )
+
+        mock_author.assert_called_once_with("Ada Lovelace", "ada@example.org")
+
+    @patch("scripts.configure_project.set_author")
+    @patch("scripts.configure_project.remove_template_files")
+    @patch("scripts.configure_project.rename_package")
+    @patch("scripts.configure_project.reset_version")
+    @patch("scripts.configure_project.setup_description_files")
+    @patch("scripts.configure_project.configure_files")
+    @patch("scripts.configure_project.print")
+    def test_author_defaults_to_git_config(
+        self,
+        mock_print: MagicMock,
+        mock_configure: MagicMock,
+        mock_setup: MagicMock,
+        mock_reset: MagicMock,
+        mock_rename: MagicMock,
+        mock_remove: MagicMock,
+        mock_author: MagicMock,
+        tmp_path: Path,
+        monkeypatch: "MonkeyPatch",
+    ) -> None:
+        """Without --author/--email the git identity is used."""
+        gitconfig = tmp_path / "gitconfig"
+        gitconfig.write_text(
+            "[user]\n\tname = Grace Hopper\n\temail = grace@example.org\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(gitconfig))
+        monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+        monkeypatch.chdir(tmp_path)
+
+        main(argv=["--name", "p", "--description", "d"])
+
+        mock_author.assert_called_once_with("Grace Hopper", "grace@example.org")
 
 
 if __name__ == "__main__":
