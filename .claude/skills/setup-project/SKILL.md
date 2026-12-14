@@ -31,8 +31,10 @@ This updates `[project]` in `pyproject.toml` and the site name in
 `.release-please-manifest.json`, renames `src/songshgeo/` to
 `src/<import_name>/` (e.g. `my-project` → `src/my_project/`), and deletes the
 template-only files: the showcase site `template-site/`, its workflow, and
-`.github/FUNDING.yml`. Remind the user to put their name in `LICENSE`. release-please takes the package name from
-`pyproject.toml`.
+`.github/FUNDING.yml`. It also sets the author in `pyproject.toml` and the
+`LICENSE` copyright line from `git config user.name/user.email`; pass
+`--author "<name>" --email "<email>"` to override. release-please takes the
+package name from `pyproject.toml`.
 
 ## 3. Install dependencies
 

@@ -34,7 +34,9 @@ make setup
 - Replace `README.md` and `README.zh.md` with your title and description
 - Clear `CHANGELOG.md`
 - Delete template-only files: the tour site (`template-site/`), its workflow
-  and `.github/FUNDING.yml`; then check the copyright holder in `LICENSE`
+  and `.github/FUNDING.yml`
+- Set the author in `pyproject.toml` and `LICENSE` (from `git config`, or
+  `--author`/`--email`)
 
 **The script will ask for**
 - **Project name**: used in package/config

@@ -34,7 +34,9 @@ make setup
 - 用你的标题和描述替换 `README.md` 与 `README.zh.md`
 - 清空 `CHANGELOG.md`
 - 删除仅属于模板的文件：导览网站（`template-site/`）、它的 workflow 和
-  `.github/FUNDING.yml`；之后请核对 `LICENSE` 中的版权所有者
+  `.github/FUNDING.yml`
+- 在 `pyproject.toml` 和 `LICENSE` 中写入作者（取自 `git config`，或用
+  `--author`/`--email` 指定）
 
 **脚本会提示您输入：**
 - **项目名称**：将在包名和配置中使用

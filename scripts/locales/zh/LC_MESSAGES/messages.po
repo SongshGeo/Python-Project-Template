@@ -50,5 +50,15 @@ msgstr "✓ 已将 {old} 重命名为 {new}"
 msgid "✓ Removed {path}"
 msgstr "✓ 已删除 {path}"
 
-msgid "! Check the copyright holder in LICENSE"
-msgstr "! 请核对 LICENSE 中的版权所有者"
+
+msgid "✓ Set the author to {name}"
+msgstr "✓ 已将作者设为 {name}"
+
+msgid "! Set the author in pyproject.toml and LICENSE"
+msgstr "! 请在 pyproject.toml 和 LICENSE 中填写作者"
+
+msgid "Author name (default: git user.name)"
+msgstr "作者姓名（默认取 git user.name）"
+
+msgid "Author email (default: git user.email)"
+msgstr "作者邮箱（默认取 git user.email）"

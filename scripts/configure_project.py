@@ -19,11 +19,13 @@ Examples:
 """
 
 import argparse
+import datetime
 import gettext
 import json
 import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 import questionary
@@ -196,6 +198,55 @@ def rename_package(project_name: str) -> None:
     print(_("✓ Renamed {old} to {new}").format(old=source, new=target))
 
 
+def set_author(name: str, email: str, year: "int | None" = None) -> None:
+    """
+    Make the new project's author the package author and copyright holder.
+
+    Replaces the ``authors`` entry in pyproject.toml (the email is left out
+    when empty) and the ``Copyright (c) <year> <holder>`` line in LICENSE.
+    Missing files are skipped.
+
+    Args:
+        name: Author name.
+        email: Author email; may be empty.
+        year: Copyright year; defaults to the current year.
+
+    Example:
+        >>> set_author("Ada Lovelace", "ada@example.org")
+        ✓ Set the author to Ada Lovelace
+    """
+    year = year or datetime.date.today().year
+    entry = (
+        f'{{name = "{name}", email = "{email}"}}' if email else f'{{name = "{name}"}}'
+    )
+
+    pyproject_path = Path("pyproject.toml")
+    if pyproject_path.exists():
+        content = pyproject_path.read_text(encoding="utf-8")
+        content = re.sub(
+            r"^(authors = \[\s*)\{[^}]*\}",
+            lambda m: m.group(1) + entry,
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        pyproject_path.write_text(content, encoding="utf-8")
+
+    license_path = Path("LICENSE")
+    if license_path.exists():
+        content = license_path.read_text(encoding="utf-8")
+        content = re.sub(
+            r"^Copyright \(c\) .*$",
+            f"Copyright (c) {year} {name}",
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        license_path.write_text(content, encoding="utf-8")
+
+    print(_("✓ Set the author to {name}").format(name=name))
+
+
 def remove_template_files() -> None:
     """
     Delete the files that only make sense in the template repository.
@@ -266,6 +317,29 @@ def reset_version(version: str = INITIAL_VERSION) -> None:
         )
 
 
+def git_identity(key: str) -> str:
+    """
+    Read ``user.<key>`` from git config.
+
+    Args:
+        key: ``name`` or ``email``.
+
+    Returns:
+        The configured value, or an empty string when git is missing or the
+        value is unset.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "config", "--get", f"user.{key}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError:
+        return ""
+    return result.stdout.strip()
+
+
 def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
     """
     Parse command-line arguments for the configuration script.
@@ -274,13 +348,20 @@ def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
         argv: Optional argument list (defaults to ``sys.argv`` when ``None``).
 
     Returns:
-        The parsed namespace with ``name`` and ``description`` attributes.
+        The parsed namespace with ``name``, ``description``, ``author`` and
+        ``email`` attributes.
     """
     parser = argparse.ArgumentParser(
         description=_("Configure project metadata (name, description)."),
     )
     parser.add_argument("--name", default=None, help=_("Project name"))
     parser.add_argument("--description", default=None, help=_("Project description"))
+    parser.add_argument(
+        "--author", default=None, help=_("Author name (default: git user.name)")
+    )
+    parser.add_argument(
+        "--email", default=None, help=_("Author email (default: git user.email)")
+    )
     return parser.parse_args(argv)
 
 
@@ -295,11 +376,13 @@ def main(argv: "list[str] | None" = None) -> None:
     Flow:
         1. Resolve project name and description (from args or prompts)
         2. Update the [project] section of pyproject.toml
-        3. Create/update README.md
+        3. Replace README.md and README.zh.md
         4. Clear CHANGELOG.md
         5. Reset the version to ``INITIAL_VERSION``
         6. Rename ``src/songshgeo`` to ``src/<import name>``
         7. Delete the template-only files (showcase site, FUNDING.yml)
+        8. Set the author (``--author``/``--email``, else git config) in
+           pyproject.toml and LICENSE
 
     Example:
         $ python scripts/configure_project.py --name my-project \\
@@ -335,7 +418,13 @@ def main(argv: "list[str] | None" = None) -> None:
     reset_version()
     rename_package(project_name)
     remove_template_files()
-    print(_("! Check the copyright holder in LICENSE"))
+
+    author = args.author or git_identity("name")
+    email = args.email if args.email is not None else git_identity("email")
+    if author:
+        set_author(author, email)
+    else:
+        print(_("! Set the author in pyproject.toml and LICENSE"))
     print(_("\n✨ Project configuration completed!"))
 
 
