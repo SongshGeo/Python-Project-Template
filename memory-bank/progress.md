@@ -33,9 +33,9 @@ Usage:
 
 ## Open / next
 
-- Remote has an orphan `v2.0.0` tag (2024, on no branch, no GitHub release).
-  Delete it before any breaking-change release, or release-please's v2.0.0 tag
-  will collide.
+- Release tags must point at commits on master. An orphan 2024 `v2.0.0` tag
+  once made release-please miss the 2.0.0 release and propose a bogus 3.0.0
+  (closed #25); the tag was moved to the real release commit `af607f2`.
 - Consider ty (Astral) to replace mypy once it is stable for the project.
 - When a station/file changes, update `template-site/assets/content.js` too —
   the tour describes paths and commands literally.
