@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/SongshGeo/Python-Project-Template/compare/v2.0.0...v2.1.0) (2026-12-14)
+
+
+### Features
+
+* **setup:** make the new project's author the package author ([c7230ba](https://github.com/SongshGeo/Python-Project-Template/commit/c7230ba2951e4a8ca86f55927eb4bc52dfb89481)), closes [#29](https://github.com/SongshGeo/Python-Project-Template/issues/29)
+
+
+### Bug Fixes
+
+* **make:** pick the message language from LANG prefixes, without prompting ([e62f25c](https://github.com/SongshGeo/Python-Project-Template/commit/e62f25c8768d656e03cb2b9142223cef0879cbaa)), closes [#28](https://github.com/SongshGeo/Python-Project-Template/issues/28)
+* small issues from the audit ([#28](https://github.com/SongshGeo/Python-Project-Template/issues/28) [#29](https://github.com/SongshGeo/Python-Project-Template/issues/29) [#32](https://github.com/SongshGeo/Python-Project-Template/issues/32) [#33](https://github.com/SongshGeo/Python-Project-Template/issues/33) [#34](https://github.com/SongshGeo/Python-Project-Template/issues/34) [#36](https://github.com/SongshGeo/Python-Project-Template/issues/36)) ([56cfc73](https://github.com/SongshGeo/Python-Project-Template/commit/56cfc737ea446c7861372e29006ea6fe0ff958c9))
+
+
+### Documentation
+
+* **agents:** list the playbooks once, in AGENTS.md ([4067192](https://github.com/SongshGeo/Python-Project-Template/commit/40671923533b522fc7b2b4237cbf6878c4aba451)), closes [#33](https://github.com/SongshGeo/Python-Project-Template/issues/33)
+* **memory-bank:** bring tech-stack and architecture up to date ([7544d3e](https://github.com/SongshGeo/Python-Project-Template/commit/7544d3e3e0abbbc54220af2b8b26dbbbde56228a)), closes [#32](https://github.com/SongshGeo/Python-Project-Template/issues/32)
+* **memory-bank:** record how the orphan v2.0.0 tag was resolved ([1ddef6f](https://github.com/SongshGeo/Python-Project-Template/commit/1ddef6fbe506712b1e848c2a6c7b2a160ea7c7fa))
+* **readme:** align quick start with the template tour ([#37](https://github.com/SongshGeo/Python-Project-Template/issues/37)) ([e577064](https://github.com/SongshGeo/Python-Project-Template/commit/e577064f00c7b305a3578faaed73edbb3c6667b2))
+* **skills:** fix the setup order and cover current migrations in upgrade ([4189c8d](https://github.com/SongshGeo/Python-Project-Template/commit/4189c8d7ef9030546395d6b936096230b0db5cc1)), closes [#36](https://github.com/SongshGeo/Python-Project-Template/issues/36)
+
 ## [2.0.0](https://github.com/SongshGeo/Python-Project-Template/compare/v1.6.0...v2.0.0) (2026-12-13)
 
 
