@@ -37,10 +37,11 @@ High-level layout (each path is the source-of-truth):
 
 AI collaboration layer:
 
-- `AGENTS.md` — single source of coding standards and workflow, read by every
-  agent. `CLAUDE.md` imports it (`@AGENTS.md`) and adds the Claude skill index.
-- `.claude/skills/` — setup-project, upgrade-project, update-memory-bank,
-  quality-check, commit. `.claude/recommended-skills.md` lists external skills.
+- `AGENTS.md` — single source of coding standards, workflow and the playbook
+  list, read by every agent. `CLAUDE.md` imports it (`@AGENTS.md`) and adds
+  only Claude-specific notes.
+- `.claude/skills/` — the playbooks themselves (listed in `AGENTS.md`).
+  `.claude/recommended-skills.md` lists external skills.
 - `memory-bank/` — shared persistent context (this directory), read by both
   Claude Code and Cursor (`.cursor/rules/cursorrules.mdc` only points to
   `AGENTS.md`; it holds no rules of its own).

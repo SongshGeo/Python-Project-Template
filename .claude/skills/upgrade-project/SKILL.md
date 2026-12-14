@@ -38,7 +38,8 @@ For each of these, create it only if absent (otherwise show a diff/summary and
 let the user decide):
 - `AGENTS.md` — if only an old full `CLAUDE.md` exists, `git mv` it to
   `AGENTS.md` (keeping its content) and then create the thin `CLAUDE.md` below.
-- `CLAUDE.md` — a thin file that imports `@AGENTS.md` and lists the skills.
+- `CLAUDE.md` — a thin file that imports `@AGENTS.md` and adds only
+  Claude-specific notes (the playbook list lives in `AGENTS.md`).
 - `.claude/skills/{setup-project,upgrade-project,update-memory-bank,quality-check,commit}/SKILL.md`
 - `.claude/settings.json`
 - `.claude/recommended-skills.md`
