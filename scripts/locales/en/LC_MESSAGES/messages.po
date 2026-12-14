@@ -50,5 +50,15 @@ msgstr "✓ Renamed {old} to {new}"
 msgid "✓ Removed {path}"
 msgstr "✓ Removed {path}"
 
-msgid "! Check the copyright holder in LICENSE"
-msgstr "! Check the copyright holder in LICENSE"
+
+msgid "✓ Set the author to {name}"
+msgstr "✓ Set the author to {name}"
+
+msgid "! Set the author in pyproject.toml and LICENSE"
+msgstr "! Set the author in pyproject.toml and LICENSE"
+
+msgid "Author name (default: git user.name)"
+msgstr "Author name (default: git user.name)"
+
+msgid "Author email (default: git user.email)"
+msgstr "Author email (default: git user.email)"

@@ -18,24 +18,30 @@ High-level layout (each path is the source-of-truth):
   `core/` (core logic) and `api/` (API layer). Hatchling auto-discovers it.
   Both are placeholders to be filled per project.
 - `tests/` — pytest suite (`test_*.py`), plus `conftest.py` and `helper.py`.
-- `config/` — Hydra config: `config.yaml` composes a platform data-source group
-  `ds` (`config/ds/{linux,mac,win}.yaml`, currently comment-only placeholders).
-- `scripts/` — maintenance tooling; `configure_project.py` initializes project
-  metadata (name/description → pyproject `[project]`, release-please, README,
-  CHANGELOG). Runs interactively or via `--name/--description`.
+- `config/` — Hydra-style placeholders: `config.yaml` composes a platform
+  data-source group `ds` (`config/ds/{linux,mac,win}.yaml`, comment-only).
+  Nothing loads them yet and `hydra-core` is not a dependency (see #35).
+- `scripts/` — maintenance tooling. `configure_project.py` turns a copy of the
+  template into a project: name/description → `pyproject.toml` and
+  `zensical.toml`; author → `pyproject.toml` and `LICENSE`; both READMEs
+  rewritten; CHANGELOG cleared; version reset to 0.1.0; `src/songshgeo` renamed;
+  template-only files deleted. Runs interactively or via flags
+  (`--name/--description/--author/--email`).
 - `docs/` + `zensical.toml` — the project's own docs (a short skeleton),
   built with Zensical by `.github/workflows/docs.yml`. That workflow is
   skipped in the template repository, which publishes `template-site/`
   instead (template-only, removed on setup).
 - Packaging: PEP 621 `[project]` in `pyproject.toml`, **hatchling** build
-  backend, managed with **uv**. Releases via release-please + PyPI publish.
+  backend, managed with **uv**. Releases via release-please; PyPI publishing
+  is opt-in.
 
 AI collaboration layer:
 
-- `AGENTS.md` — single source of coding standards and workflow, read by every
-  agent. `CLAUDE.md` imports it (`@AGENTS.md`) and adds the Claude skill index.
-- `.claude/skills/` — setup-project, upgrade-project, update-memory-bank,
-  quality-check, commit. `.claude/recommended-skills.md` lists external skills.
+- `AGENTS.md` — single source of coding standards, workflow and the playbook
+  list, read by every agent. `CLAUDE.md` imports it (`@AGENTS.md`) and adds
+  only Claude-specific notes.
+- `.claude/skills/` — the playbooks themselves (listed in `AGENTS.md`).
+  `.claude/recommended-skills.md` lists external skills.
 - `memory-bank/` — shared persistent context (this directory), read by both
   Claude Code and Cursor (`.cursor/rules/cursorrules.mdc` only points to
   `AGENTS.md`; it holds no rules of its own).

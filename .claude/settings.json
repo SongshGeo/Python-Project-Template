@@ -2,7 +2,6 @@
   "permissions": {
     "allow": [
       "Bash(uv:*)",
-      "Bash(uv run:*)",
       "Bash(make:*)",
       "Bash(pytest:*)",
       "Bash(pre-commit:*)",
