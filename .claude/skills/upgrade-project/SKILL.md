@@ -46,9 +46,22 @@ let the user decide):
 
 ## 4. Optional: modernize tooling
 
-If the repo is still on poetry, offer (do not force) to migrate to uv-only:
-drop `[tool.poetry]`, switch `[build-system]` to hatchling, and make the Makefile
-uv-only. Confirm before editing build config on an established project.
+Check each item, report what is outdated, and migrate only the ones the user
+picks. Confirm before editing build config on an established project; use the
+current template (`SongshGeo/Python-Project-Template`) as the reference.
+
+| Check | Outdated when | Migration |
+|---|---|---|
+| Build backend | `[tool.poetry]` or `poetry-core` | hatchling, uv-only Makefile |
+| Dev tooling | dev deps as `[project.optional-dependencies]` extras | PEP 735 `[dependency-groups]` (`dev`, `docs`) |
+| Lock file | `uv.lock` ignored or missing | `uv lock` and commit it |
+| Layout | package at the repository root | `src/<package>/` (hatchling finds it) |
+| Lint | black / isort / flake8 hooks or deps | Ruff (`ruff-check`, `ruff-format`) |
+| Python | `requires-python` allows 3.10 | `>=3.11`, CI and tox on 3.11–3.14 |
+| CI | no workflow runs pre-commit + pytest | `ci.yml` from the template |
+| Docs | `mkdocs*.yml`, MkDocs Material plugins | `zensical.toml` + Zensical `docs` group |
+| Releases | release-please action < v5 or no manifest | v5 manifest mode, plus the `sync-lock` job |
+| Template leftovers | `template-site/`, `FUNDING.yml`, template author in `authors`/`LICENSE` | remove or replace |
 
 ## 5. Optional: install external skills
 
