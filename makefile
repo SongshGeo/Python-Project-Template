@@ -5,21 +5,13 @@ UV := $(shell command -v uv 2> /dev/null)
 DEV ?= 1
 DOCS ?= 0
 
-# Language selection: prompt user first; default from system locale; fallback en
-ifeq ($(LANG),)
-LANG := $(shell \
-	detected=$$(locale 2>/dev/null | awk -F= '/^LANG=/{print $$2}' | cut -d_ -f1 | cut -d. -f1); \
-	default=$${detected:-en}; \
-	printf "Select language (en/zh) [%s]: " $$default 1>&2; \
-	read choice; \
-	lang=$${choice:-$$default}; \
-	case $$lang in zh|en) ;; *) lang=en ;; esac; \
-	echo $$lang \
-)
-endif
-LANG_CODE := $(LANG)
+# Message language: the part of LANGUAGE or LANG before "_" or "."
+# (zh_CN.UTF-8 -> zh), as scripts/configure_project.py does. Override with
+# `make <target> UI_LANG=zh`. LANG itself is left alone: child processes
+# inherit it.
+UI_LANG ?= $(firstword $(subst _, ,$(subst ., ,$(subst :, ,$(or $(LANGUAGE),$(LANG),en)))))
 
-ifeq ($(LANG_CODE),zh)
+ifeq ($(UI_LANG),zh)
   MSG_UV_NOT_FOUND = 错误: 未找到 uv，请先安装：
   MSG_INSTALL_UV =   - uv:   curl -LsSf https://astral.sh/uv/install.sh | sh
   MSG_USING_UV = 使用 uv 作为包管理器
